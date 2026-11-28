@@ -1,7 +1,8 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Fragment, ViewTransition, type ReactNode } from "react";
 import type { Project } from "@/data/work";
-import { ArrowRight, Cube, Layout, Network, Shield } from "./Icons";
+import { ArrowRight, Cube, Layout, Network, Shield, Spark } from "./Icons";
 
 export function Container({ children, className = "" }: { children: ReactNode; className?: string }) {
   return <div className={`mx-auto w-full max-w-6xl px-4 sm:px-6 ${className}`}>{children}</div>;
@@ -63,8 +64,19 @@ const projectIcons: Record<string, (p: { className?: string }) => ReactNode> = {
   "penetration-testing-lab": Shield,
   "enterprise-network": Network,
   "orvexa-labs": Cube,
+  skalen: Spark,
   "this-portfolio": Layout,
 };
+
+// Marks work that isn't finished, e.g. "In development".
+export function StatusBadge({ children }: { children: ReactNode }) {
+  return (
+    <span className="inline-flex items-center gap-2 rounded-full border border-amber-300/30 bg-amber-300/10 px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider text-amber-200">
+      <span aria-hidden className="size-1.5 animate-pulse rounded-full bg-amber-300" />
+      {children}
+    </span>
+  );
+}
 
 // The icon badge and title are shared elements: they travel from the card into
 // the case-study header (and back) during navigation. `shared={false}` leaves
@@ -100,14 +112,14 @@ export function ProjectTitle({
   );
 }
 
-export function ProjectCard({ project, index }: { project: Project; index: number }) {
+export function ProjectCard({ project, index, delay = 0 }: { project: Project; index: number; delay?: number }) {
   return (
     <Link
       href={`/work/${project.slug}`}
       transitionTypes={["nav-forward"]}
       data-reveal
       data-spotlight
-      style={{ ["--reveal-delay" as string]: `${(index % 2) * 90}ms` }}
+      style={{ ["--reveal-delay" as string]: `${delay}ms` }}
       className="spotlight-card group flex flex-col rounded-2xl border border-line bg-surface p-6 transition-[border-color,background-color] duration-300 hover:border-line-strong hover:bg-surface-2 sm:p-8"
     >
       <div className="mb-10 flex items-start justify-between">
@@ -115,8 +127,11 @@ export function ProjectCard({ project, index }: { project: Project; index: numbe
           slug={project.slug}
           className="transition-[border-color,box-shadow] duration-500 group-hover:border-accent/50 group-hover:shadow-[0_0_24px_-4px_rgb(124_92_255/0.6)]"
         />
-        <span className="font-mono text-xs text-muted transition-colors duration-300 group-hover:text-accent-soft">
-          {String(index + 1).padStart(2, "0")}
+        <span className="flex items-center gap-3">
+          {project.status && <StatusBadge>{project.status}</StatusBadge>}
+          <span className="font-mono text-xs text-muted transition-colors duration-300 group-hover:text-accent-soft">
+            {String(index + 1).padStart(2, "0")}
+          </span>
         </span>
       </div>
       <p className="font-mono text-xs uppercase tracking-wider text-accent-soft">{project.category}</p>
@@ -135,6 +150,86 @@ export function ProjectCard({ project, index }: { project: Project; index: numbe
         {project.cta}
         <ArrowRight className="size-4 transition-transform duration-500 ease-expo group-hover:translate-x-1.5" />
       </span>
+    </Link>
+  );
+}
+
+// The lead project on the homepage: a wide card showing the client sites it
+// has shipped. The screenshots are decorative here — the client names are
+// listed as text, and each site is described in full in the case study.
+export function FeaturedProject({ project, index }: { project: Project; index: number }) {
+  const clients = project.clients ?? [];
+  return (
+    <Link
+      href={`/work/${project.slug}`}
+      transitionTypes={["nav-forward"]}
+      data-reveal
+      data-spotlight
+      className="spotlight-card group mb-5 grid gap-10 rounded-3xl border border-line bg-surface p-6 transition-[border-color,background-color] duration-300 hover:border-line-strong hover:bg-surface-2 sm:p-10 lg:grid-cols-[0.95fr_1.05fr] lg:items-center lg:gap-14"
+    >
+      <div>
+        <div className="mb-8 flex items-center gap-3">
+          <ProjectBadge
+            slug={project.slug}
+            className="transition-[border-color,box-shadow] duration-500 group-hover:border-accent/50 group-hover:shadow-[0_0_24px_-4px_rgb(124_92_255/0.6)]"
+          />
+          <span className="rounded-full border border-accent/30 bg-accent/10 px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider text-accent-soft">
+            Featured
+          </span>
+          <span className="ml-auto font-mono text-xs text-muted transition-colors duration-300 group-hover:text-accent-soft">
+            {String(index + 1).padStart(2, "0")}
+          </span>
+        </div>
+        <p className="font-mono text-xs uppercase tracking-wider text-accent-soft">{project.category}</p>
+        <h3 className="mt-2">
+          <ProjectTitle slug={project.slug} className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
+            {project.title}
+          </ProjectTitle>
+        </h3>
+        <p className="mt-4 text-lg leading-relaxed text-muted">{project.summary}</p>
+        {clients.length > 0 && (
+          <div className="mt-8">
+            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted">Client work</p>
+            <ul className="mt-3 divide-y divide-line border-y border-line">
+              {clients.map((c) => (
+                <li key={c.name} className="flex items-baseline justify-between gap-4 py-3">
+                  <span className="font-medium">{c.name}</span>
+                  <span className="text-right font-mono text-xs text-muted">{c.sector}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        <span className="mt-8 inline-flex items-center gap-2 text-sm font-medium">
+          {project.cta}
+          <ArrowRight className="size-4 transition-transform duration-500 ease-expo group-hover:translate-x-1.5" />
+        </span>
+      </div>
+
+      {clients.length > 0 && (
+        // Back to front, so the first client sits on top.
+        <div aria-hidden className="shot-stack relative aspect-[4/3]">
+          {[...clients].reverse().map((c, i, all) => {
+            const step = all.length > 1 ? 26 / (all.length - 1) : 0;
+            return (
+              <div
+                key={c.name}
+                style={{ top: `${i * step}%`, left: `${i * step}%` }}
+                className="absolute w-[74%] overflow-clip rounded-xl border border-line-strong bg-bg shadow-2xl shadow-black/60"
+              >
+                <Image
+                  src={c.desktop.src}
+                  alt=""
+                  width={c.desktop.width}
+                  height={c.desktop.height}
+                  sizes="(min-width: 1024px) 420px, 74vw"
+                  className="h-auto w-full"
+                />
+              </div>
+            );
+          })}
+        </div>
+      )}
     </Link>
   );
 }

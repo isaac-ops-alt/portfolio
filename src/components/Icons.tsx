@@ -76,3 +76,28 @@ export const Layout = ({ className = "size-5" }: P) => (
     <path d="M3 9h18M9 20V9" />
   </svg>
 );
+
+export const Spark = ({ className = "size-5" }: P) => (
+  <svg viewBox="0 0 24 24" className={className} {...base}>
+    <path d="M12 3v4M12 17v4M3 12h4M17 12h4" />
+    <path d="m12 8 1.2 2.8L16 12l-2.8 1.2L12 16l-1.2-2.8L8 12l2.8-1.2L12 8Z" />
+  </svg>
+);
+
+export const ArrowUpRight = ({ className = "size-4" }: P) => (
+  <svg viewBox="0 0 24 24" className={className} {...base}>
+    <path d="M7 17 17 7M8 7h9v9" />
+  </svg>
+);
+
+export const Expand = ({ className = "size-4" }: P) => (
+  <svg viewBox="0 0 24 24" className={className} {...base}>
+    <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+  </svg>
+);
+
+export const Close = ({ className = "size-5" }: P) => (
+  <svg viewBox="0 0 24 24" className={className} {...base}>
+    <path d="M6 6l12 12M18 6 6 18" />
+  </svg>
+);

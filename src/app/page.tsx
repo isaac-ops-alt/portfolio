@@ -1,11 +1,26 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import Gallery from "@/components/Gallery";
 import NetworkCanvas from "@/components/NetworkCanvas";
-import { ArrowRight, Download, GitHub, LinkedIn, Mail } from "@/components/Icons";
-import { Container, PageTransition, ProjectCard, SectionHeader, SplitWords, Tag } from "@/components/ui";
-import { education, events, experience, notes, stack } from "@/data/profile";
-import { contactHref, site, socials as socialLinks } from "@/data/site";
+import { ArrowRight, ArrowUpRight, Download, GitHub, LinkedIn, Mail } from "@/components/Icons";
+import {
+  Container,
+  FeaturedProject,
+  PageTransition,
+  ProjectCard,
+  SectionHeader,
+  SplitWords,
+  Tag,
+} from "@/components/ui";
+import { notes, readingTime } from "@/data/notes";
+import { education, events, experience, featuredEvent, stack, type Role } from "@/data/profile";
+import { contactHref, mailto, site, socials as socialLinks } from "@/data/site";
 import { projects } from "@/data/work";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 const icons = { LinkedIn, GitHub, Email: Mail } as const;
 const socials = socialLinks.map((s) => ({ ...s, Icon: icons[s.label as keyof typeof icons] }));
@@ -13,10 +28,29 @@ const external = (href: string) => (href.startsWith("http") ? { target: "_blank"
 // Delay for a step of the hero's load sequence.
 const at = (ms: number) => ({ ["--d" as string]: `${ms}ms` });
 
+const person = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: site.name,
+  alternateName: "Isaac Mvodo",
+  url: site.url,
+  image: `${site.url}/images/headshot.jpg`,
+  jobTitle: "Founder",
+  worksFor: { "@type": "Organization", name: "Orvexa Labs", url: site.orvexa },
+  address: { "@type": "PostalAddress", addressLocality: "London", addressCountry: "GB" },
+  ...(site.email && { email: `mailto:${site.email}` }),
+  sameAs: [site.linkedin, site.github, site.orvexa].filter(Boolean),
+  knowsAbout: ["Cybersecurity", "Penetration testing", "Network security", "Web development", "Next.js"],
+};
+
 export default function Home() {
   return (
     <PageTransition>
       <div>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(person).replace(/</g, "\\u003c") }}
+        />
         <Hero />
         <Work />
         <Experience />
@@ -42,7 +76,7 @@ function Hero() {
         <div className="hero-copy">
           <p
             style={at(100)}
-            className="intro mb-8 inline-flex items-center gap-2.5 rounded-full border border-emerald-400/25 bg-emerald-400/5 px-3.5 py-1.5 font-mono text-xs uppercase tracking-wider text-emerald-300/90 md:backdrop-blur"
+            className="intro mb-7 inline-flex items-center gap-2.5 rounded-full border border-emerald-400/25 bg-emerald-400/5 px-3.5 py-1.5 font-mono text-xs uppercase tracking-wider text-emerald-300/90 md:backdrop-blur"
           >
             <span className="beacon" aria-hidden>
               <span />
@@ -53,58 +87,69 @@ function Hero() {
           </p>
           <h1
             style={at(200)}
-            className="intro-words font-display text-[clamp(2.4rem,6.4vw,5.25rem)] font-bold uppercase leading-[0.92] tracking-tight"
+            className="intro-words font-display text-[clamp(2.4rem,6.2vw,5rem)] font-bold uppercase leading-[0.92] tracking-tight"
           >
             <SplitWords text={site.name} />
           </h1>
-          <p style={at(650)} className="intro mt-6 text-xl font-medium text-fg/90 sm:text-2xl">
-            {site.role}
+          <p
+            style={at(560)}
+            className="intro mt-5 font-mono text-[11px] uppercase leading-relaxed tracking-[0.18em] text-accent-soft sm:text-xs"
+          >
+            <span data-scramble data-scramble-delay="650">
+              {site.eyebrow}
+            </span>
           </p>
-          <p style={at(750)} className="intro mt-4 max-w-xl text-lg leading-relaxed text-muted">
+          <p
+            style={at(680)}
+            className="intro mt-7 font-display text-[1.6rem] font-medium leading-[1.18] tracking-tight sm:text-3xl"
+          >
+            {site.headline.map((line, i) => (
+              <span key={line} className={`block ${i === 1 ? "text-accent-soft" : "text-fg"}`}>
+                {line}
+              </span>
+            ))}
+          </p>
+          <p style={at(780)} className="intro mt-5 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
             {site.intro}
           </p>
 
-          <div style={at(850)} className="intro mt-10 flex flex-wrap gap-3">
+          <div style={at(880)} className="intro mt-9 flex flex-wrap items-center gap-3">
             <Link
               href="/#work"
               data-magnetic
-              className="group inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-accent px-5 py-3 font-medium text-white hover:bg-accent-soft hover:text-bg sm:flex-none sm:px-6"
+              className="group inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-transparent bg-accent px-5 py-3 font-medium text-white hover:bg-accent-soft hover:text-bg sm:flex-none sm:px-6"
             >
-              View my work
+              Explore my work
               <ArrowRight className="size-4 transition-transform duration-500 ease-expo group-hover:translate-x-1" />
             </Link>
-            {site.cv ? (
+            <a
+              href={contactHref}
+              {...external(contactHref)}
+              data-magnetic
+              className="group inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-line-strong px-5 py-3 font-medium hover:border-fg sm:flex-none sm:px-6"
+            >
+              Get in touch
+              <ArrowRight className="size-4 transition-transform duration-500 ease-expo group-hover:translate-x-1" />
+            </a>
+            {site.cv && (
               <a
                 href={site.cv}
                 target="_blank"
                 rel="noopener noreferrer"
-                data-magnetic
-                className="group inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-line-strong px-5 py-3 font-medium hover:border-fg sm:flex-none sm:px-6"
+                className="group inline-flex w-full items-center justify-center gap-2 py-2 text-sm font-medium text-muted transition-colors hover:text-fg sm:w-auto sm:px-3"
               >
                 Download CV
                 <Download className="size-4 transition-transform duration-500 ease-expo group-hover:translate-y-0.5" />
-              </a>
-            ) : (
-              <a
-                href={contactHref}
-                {...external(contactHref)}
-                data-magnetic
-                className="group inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-line-strong px-5 py-3 font-medium hover:border-fg sm:flex-none sm:px-6"
-              >
-                Get in touch
-                <ArrowRight className="size-4 transition-transform duration-500 ease-expo group-hover:translate-x-1" />
               </a>
             )}
           </div>
 
           <div
-            style={at(950)}
-            className="intro mt-10 flex flex-col gap-4 font-mono text-xs text-muted sm:flex-row sm:items-center sm:gap-6"
+            style={at(980)}
+            className="intro mt-9 flex flex-col gap-4 font-mono text-xs text-muted sm:flex-row sm:items-center sm:gap-6"
           >
-            <p>
-              {site.location} <span className="text-accent">•</span> {site.goal}
-            </p>
-            <ul className="flex gap-5">
+            <p>{site.location}</p>
+            <ul className="flex flex-wrap gap-x-5 gap-y-2">
               {socials.map(({ label, href, Icon }) => (
                 <li key={label}>
                   <a href={href} {...external(href)} className="inline-flex items-center gap-1.5 transition-colors hover:text-fg">
@@ -112,6 +157,13 @@ function Hero() {
                   </a>
                 </li>
               ))}
+              {site.orvexa && (
+                <li>
+                  <a href={site.orvexa} {...external(site.orvexa)} className="inline-flex items-center gap-1 transition-colors hover:text-fg">
+                    Orvexa Labs <ArrowUpRight className="size-3.5" />
+                  </a>
+                </li>
+              )}
             </ul>
           </div>
         </div>
@@ -137,7 +189,7 @@ function Hero() {
           </div>
           <p style={at(1300)} className="intro mt-4 text-center font-mono text-xs text-muted">
             <span data-scramble data-scramble-delay="1400">
-              Cybersecurity · Cloud security · Building
+              Orvexa Labs · Cyber Security · London
             </span>
           </p>
         </div>
@@ -154,18 +206,20 @@ function Hero() {
 }
 
 function Work() {
+  const [featured, ...rest] = projects;
   return (
     <section id="work" className="py-24 md:py-32">
       <Container>
         <SectionHeader
           index="01"
           eyebrow="Selected Work"
-          title="Security work I can explain end to end."
-          intro="Every project has a full case study — the objective, the method, what I found and what I'd fix."
+          title="Real products. Real labs. Explained end to end."
+          intro="Client sites shipped through Orvexa Labs, and security labs documented from reconnaissance to remediation."
         />
+        <FeaturedProject project={featured} index={0} />
         <div className="grid gap-5 md:grid-cols-2">
-          {projects.map((p, i) => (
-            <ProjectCard key={p.slug} project={p} index={i} />
+          {rest.map((p, i) => (
+            <ProjectCard key={p.slug} project={p} index={i + 1} delay={(i % 2) * 90} />
           ))}
         </div>
       </Container>
@@ -177,23 +231,17 @@ function Experience() {
   return (
     <section id="experience" className="border-t border-line py-24 md:py-32">
       <Container>
-        <SectionHeader index="02" eyebrow="Experience" title="Where I've been learning." />
+        <SectionHeader index="02" eyebrow="Experience" title="From IT support to founding a company." />
         <div className="grid gap-16 md:grid-cols-2">
           <Timeline label="Work" items={experience} />
-          <Timeline label="Education" items={education.map((e) => ({ ...e, points: [] as string[] }))} />
+          <Timeline label="Education" items={education} />
         </div>
       </Container>
     </section>
   );
 }
 
-function Timeline({
-  label,
-  items,
-}: {
-  label: string;
-  items: { title: string; org: string; period: string; points: string[] }[];
-}) {
+function Timeline({ label, items }: { label: string; items: Role[] }) {
   return (
     <div>
       <h3 data-reveal className="mb-8 font-mono text-xs uppercase tracking-[0.2em] text-muted">
@@ -217,6 +265,7 @@ function Timeline({
               <p className="font-mono text-xs text-accent-soft">{item.period}</p>
               <h4 className="mt-2 text-xl font-semibold tracking-tight">{item.title}</h4>
               <p className="mt-1 text-muted">{item.org}</p>
+              {item.summary && <p className="mt-3 max-w-md text-sm leading-relaxed text-muted">{item.summary}</p>}
               {item.points.length > 0 && (
                 <ul data-stagger className="mt-4 flex flex-wrap gap-2">
                   {item.points.map((pt, j) => (
@@ -242,7 +291,7 @@ function Stack() {
           index="03"
           eyebrow="Tech Stack"
           title="Tools I've actually used."
-          intro="No skill bars. Just the tools behind the work above."
+          intro="No skill bars. Just the tools behind the labs, the internships and the sites above."
         />
         <div
           data-spotlight
@@ -255,7 +304,7 @@ function Stack() {
               style={{ ["--reveal-delay" as string]: `${i * 70}ms` }}
               className="bg-surface p-6 sm:p-8"
             >
-              <h3 className="text-lg font-semibold">{g.group}</h3>
+              <h3 className="text-lg font-semibold leading-snug">{g.group}</h3>
               <ul data-stagger className="mt-5 flex flex-wrap gap-2">
                 {g.items.map((item, j) => (
                   <li key={item} style={{ ["--i" as string]: j }}>
@@ -272,6 +321,8 @@ function Stack() {
 }
 
 function Events() {
+  const f = featuredEvent;
+  const answer = notes.find((n) => n.slug === "security-in-search-pipelines");
   return (
     <section id="events" className="border-t border-line py-24 md:py-32">
       <Container>
@@ -281,12 +332,88 @@ function Events() {
           title="Exploring the industry."
           intro="I put myself in rooms where I can learn from people building the future of security, data and AI."
         />
+
+        <article
+          data-reveal
+          aria-labelledby="featured-event"
+          className="grid gap-8 rounded-3xl border border-line bg-surface p-3 sm:p-5 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12 lg:p-6"
+        >
+          <Gallery
+            photos={f.photos}
+            label={f.name}
+            tiles={[
+              { index: 0, className: "col-span-2", pos: "50% 90%", sizes: "(min-width: 1024px) 400px, 62vw" },
+              { index: 1, className: "row-span-2", pos: "42% 50%", sizes: "(min-width: 1024px) 200px, 31vw" },
+              { index: 2, pos: "50% 90%", sizes: "(min-width: 1024px) 200px, 31vw" },
+              { index: 3, pos: "50% 85%", sizes: "(min-width: 1024px) 200px, 31vw" },
+            ]}
+          />
+          <div className="px-2 pb-3 sm:px-1 lg:py-3 lg:pr-4">
+            <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs uppercase tracking-wider">
+              <span className="inline-flex items-center gap-2 text-accent-soft">
+                <span aria-hidden className="size-1.5 rounded-full bg-accent-soft" />
+                Latest
+              </span>
+              <span aria-hidden className="text-muted">
+                ·
+              </span>
+              <time dateTime={f.dateTime} className="text-muted">
+                {f.date}
+              </time>
+            </p>
+            <p className="mt-5 font-mono text-xs uppercase tracking-[0.2em] text-muted">{f.series}</p>
+            <h3 id="featured-event" className="mt-1.5 font-display text-2xl font-semibold tracking-tight sm:text-3xl">
+              {f.name}
+            </h3>
+            <p className="mt-1.5 text-sm text-muted">{f.supporters}</p>
+            <p className="mt-5 leading-relaxed text-fg/85">{f.summary}</p>
+
+            <ul aria-label="Talks" className="mt-6 divide-y divide-line border-y border-line">
+              {f.talks.map((t) => (
+                <li key={t.title} className="py-4">
+                  <p className="font-medium leading-snug">“{t.title}”</p>
+                  <p className="mt-1 font-mono text-xs text-muted">
+                    {t.speaker} · {t.org}
+                  </p>
+                </li>
+              ))}
+            </ul>
+
+            <ul aria-label="Topics" data-stagger className="mt-6 flex flex-wrap gap-2">
+              {f.topics.map((t, i) => (
+                <li key={t} style={{ ["--i" as string]: i }}>
+                  <Tag>{t}</Tag>
+                </li>
+              ))}
+            </ul>
+
+            <figure className="mt-7 rounded-2xl border border-accent/25 bg-accent/[0.06] p-5">
+              <figcaption className="font-mono text-[11px] uppercase tracking-[0.2em] text-accent-soft">
+                My question in the Q&amp;A
+              </figcaption>
+              <blockquote className="mt-3 font-display text-lg font-medium leading-snug">“{f.question}”</blockquote>
+              {answer && (
+                <Link
+                  href={`/notes/${answer.slug}`}
+                  transitionTypes={["nav-forward"]}
+                  className="group mt-4 inline-flex items-center gap-2 text-sm font-medium text-accent-soft transition-colors hover:text-fg"
+                >
+                  My own answer, in Notes
+                  <ArrowRight className="size-4 transition-transform duration-500 ease-expo group-hover:translate-x-1" />
+                </Link>
+              )}
+            </figure>
+
+            <p className="mt-6 text-sm leading-relaxed text-muted">{f.conversations}</p>
+          </div>
+        </article>
+
+        <h3 data-reveal className="mb-6 mt-16 font-mono text-xs uppercase tracking-[0.2em] text-muted">
+          Previously
+        </h3>
       </Container>
       <div className="rail mx-auto max-w-6xl">
-        <ul
-          className="no-scrollbar flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-4 sm:px-6"
-          aria-label="Events attended"
-        >
+        <ul className="no-scrollbar flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-4 sm:px-6" aria-label="Earlier events">
           {events.map((e, i) => (
             <li
               key={e.name}
@@ -314,7 +441,7 @@ function Events() {
               </div>
               <div className="p-6">
                 <p className="font-mono text-xs text-accent-soft">{e.topics}</p>
-                <h3 className="mt-2 text-lg font-semibold tracking-tight">{e.name}</h3>
+                <h4 className="mt-2 text-lg font-semibold tracking-tight">{e.name}</h4>
                 {e.host && <p className="text-sm text-muted">{e.host}</p>}
                 <p className="mt-4 text-sm leading-relaxed text-muted">{e.takeaway}</p>
               </div>
@@ -350,17 +477,23 @@ function About() {
             </h2>
             <div data-reveal className="mt-6 space-y-5 text-lg leading-relaxed text-muted">
               <p>
-                I&apos;m a cybersecurity student based in London with a background in software engineering and a
-                strong curiosity for how technology shapes the world.
+                I&apos;m a founder and a cyber security student, and I don&apos;t treat those as separate tracks. At
+                Orvexa Labs I turn a client&apos;s brief into a working website — scoping it, designing it, building it
+                and putting it live. In my degree and my own labs, I take systems apart to see how they fail.
               </p>
               <p>
-                I enjoy building products, exploring emerging technologies, meeting people in the industry and
-                constantly putting myself in environments where I can learn something new. My goal is to become a
-                cloud security analyst.
+                Each side sharpens the other. Building shows me how software is really put together; security teaches
+                me to ask what happens when someone uses it in a way nobody intended. Lately that question has followed
+                me into AI and search infrastructure — which is how I ended up at a London meetup asking where a search
+                pipeline&apos;s attack surface is.
+              </p>
+              <p>
+                Away from the screen I train, read, and keep putting myself in rooms where I&apos;m not the most
+                experienced person there. It&apos;s the fastest way I know to get better.
               </p>
             </div>
             <ul data-reveal data-stagger className="mt-8 flex flex-wrap gap-2">
-              {["Technology", "Building", "Fitness", "Experiences", "Personal growth"].map((t, i) => (
+              {["Building products", "Cyber security", "AI & infrastructure", "Fitness", "Personal growth"].map((t, i) => (
                 <li
                   key={t}
                   style={{ ["--i" as string]: i }}
@@ -400,19 +533,31 @@ function Notes() {
         <SectionHeader
           index="06"
           eyebrow="Notes"
-          title="Latest thoughts."
-          intro="Writing about what I build, what I break and what I learn along the way."
+          title="Engineering notes."
+          intro="Short write-ups on what I build, what I break and what I learn along the way."
         />
         <ul className="border-t border-line">
           {notes.map((n, i) => (
-            <li
-              key={n}
-              data-reveal
-              style={{ ["--reveal-delay" as string]: `${i * 70}ms` }}
-              className="rule flex flex-col gap-2 py-6 sm:flex-row sm:items-center sm:justify-between"
-            >
-              <span className="text-lg font-medium sm:text-xl">{n}</span>
-              <span className="font-mono text-xs text-muted">Coming soon</span>
+            <li key={n.slug} data-reveal style={{ ["--reveal-delay" as string]: `${i * 70}ms` }} className="rule">
+              <Link
+                href={`/notes/${n.slug}`}
+                transitionTypes={["nav-forward"]}
+                className="group grid gap-3 py-7 sm:grid-cols-[9.5rem_1fr_auto] sm:items-baseline sm:gap-8"
+              >
+                <time dateTime={n.dateTime} className="font-mono text-xs text-muted">
+                  {n.date}
+                </time>
+                <div>
+                  <h3 className="text-lg font-medium leading-snug transition-colors duration-300 group-hover:text-accent-soft sm:text-xl">
+                    {n.title}
+                  </h3>
+                  <p className="mt-2 max-w-2xl leading-relaxed text-muted">{n.summary}</p>
+                </div>
+                <span className="inline-flex items-center gap-2 font-mono text-xs text-muted">
+                  {readingTime(n)}
+                  <ArrowRight className="size-4 transition-transform duration-500 ease-expo group-hover:translate-x-1" />
+                </span>
+              </Link>
             </li>
           ))}
         </ul>
@@ -420,6 +565,33 @@ function Notes() {
     </section>
   );
 }
+
+const contactOptions = [
+  {
+    title: "Cybersecurity internships & early-career roles",
+    body: "Internships, placements and early-career roles in security.",
+    label: "Email me",
+    href: mailto("Cybersecurity opportunity"),
+  },
+  {
+    title: "Technical collaborations",
+    body: "Labs, write-ups, or building something together.",
+    label: "Start a conversation",
+    href: mailto("Technical collaboration"),
+  },
+  {
+    title: "Software & AI projects",
+    body: "Websites, digital products and automation for your business — through Orvexa Labs.",
+    label: "Visit Orvexa Labs",
+    href: site.orvexa,
+  },
+  {
+    title: "Networking & speaking",
+    body: "Meetups, panels and conversations about security, search and AI.",
+    label: "Say hello",
+    href: mailto("Networking"),
+  },
+];
 
 function Contact() {
   return (
@@ -443,17 +615,41 @@ function Contact() {
           <SplitWords text="Let's build something meaningful." />
         </h2>
         <p data-reveal className="mt-8 max-w-xl text-lg leading-relaxed text-fg/80">
-          I&apos;m currently looking for cybersecurity internships, technical collaborations and opportunities to learn
-          from ambitious teams.
+          I&apos;m open to the conversations below. Email is the fastest way to reach me.
         </p>
+
+        <ul data-reveal data-stagger className="mt-12 grid gap-3 sm:grid-cols-2">
+          {contactOptions.map((o, i) => (
+            <li key={o.title} style={{ ["--i" as string]: i }}>
+              <a
+                href={o.href}
+                {...external(o.href)}
+                data-spotlight
+                className="spotlight-card group flex h-full flex-col rounded-2xl border border-line bg-bg/60 p-6 transition-colors duration-300 hover:border-line-strong"
+              >
+                <span className="text-lg font-semibold leading-snug">{o.title}</span>
+                <span className="mt-2 flex-1 text-sm leading-relaxed text-muted">{o.body}</span>
+                <span className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-accent-soft transition-colors group-hover:text-fg">
+                  {o.label}
+                  {o.href.startsWith("http") ? (
+                    <ArrowUpRight className="size-4 transition-transform duration-500 ease-expo group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                  ) : (
+                    <ArrowRight className="size-4 transition-transform duration-500 ease-expo group-hover:translate-x-1" />
+                  )}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+
         <div data-reveal className="mt-10 flex flex-wrap gap-3">
           <a
             href={contactHref}
             {...external(contactHref)}
             data-magnetic
-            className="group inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-fg px-5 py-3.5 font-medium text-bg hover:bg-accent-soft sm:flex-none sm:px-7"
+            className="group inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-transparent bg-fg px-5 py-3.5 font-medium text-bg hover:bg-accent-soft sm:flex-none sm:px-7"
           >
-            Get in touch
+            {site.email || "Get in touch"}
             <ArrowRight className="size-4 transition-transform duration-500 ease-expo group-hover:translate-x-1" />
           </a>
           {site.cv && (
@@ -462,7 +658,7 @@ function Contact() {
               target="_blank"
               rel="noopener noreferrer"
               data-magnetic
-              className="group inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-line-strong bg-bg/60 px-5 py-3.5 font-medium hover:border-fg sm:flex-none sm:px-7 md:bg-bg/40 md:backdrop-blur"
+              className="group inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-line-strong bg-bg/60 px-5 py-3.5 font-medium hover:border-fg sm:flex-none sm:px-7 md:bg-bg/40 md:backdrop-blur"
             >
               Download CV
               <Download className="size-4 transition-transform duration-500 ease-expo group-hover:translate-y-0.5" />
@@ -477,6 +673,13 @@ function Contact() {
               </a>
             </li>
           ))}
+          {site.orvexa && (
+            <li>
+              <a href={site.orvexa} {...external(site.orvexa)} className="inline-flex items-center gap-2 transition-colors hover:text-fg">
+                Orvexa Labs <ArrowUpRight />
+              </a>
+            </li>
+          )}
         </ul>
       </Container>
     </section>

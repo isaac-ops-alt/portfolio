@@ -17,16 +17,18 @@ All content lives in `src/data/` — you rarely need to touch the components.
 
 | File | What's in it |
 |---|---|
-| `src/data/site.ts` | Name, intro, **email, LinkedIn, GitHub**, domain, CV path |
-| `src/data/work.ts` | Selected Work cards + full case studies (`/work/<slug>`) |
-| `src/data/profile.ts` | Experience, education, tech stack, events, notes |
+| `src/data/site.ts` | Name, hero copy, **email, LinkedIn, GitHub, Orvexa Labs**, domain, CV path |
+| `src/data/work.ts` | Selected Work + full case studies (`/work/<slug>`), including Orvexa Labs client sites. The first project is featured. |
+| `src/data/profile.ts` | Experience, education, tech stack, the featured event (with its photo gallery) and earlier events |
+| `src/data/notes.ts` | Engineering notes (`/notes/<slug>`) |
 
-Before going live:
+Keep every claim verifiable: no invented metrics, testimonials or tools. Client-site screenshots are real captures of the live sites (`public/images/work/`), and event photos live in `public/images/events/`.
 
-1. Add your email in `src/data/site.ts` (empty values are hidden on the site).
-2. To update your CV, replace the PDF in `public/` (path set in `src/data/site.ts`).
-3. Add case-study screenshots to `public/images/work/` and list them in each project's `evidence` array.
-4. Rewrite each event `takeaway` in your own words.
+To-dos:
+
+1. To update your CV, replace the PDF in `public/` (path set in `src/data/site.ts`).
+2. Rewrite each earlier event's `takeaway` in your own words.
+3. Add a start date for the Founder role in `src/data/profile.ts` (it currently reads "Current").
 
 ## Motion
 
@@ -40,6 +42,7 @@ Motion is native CSS plus a few small client components — no animation library
 | `data-scramble` | Monospace text "decrypts" the first time it is seen. |
 | `data-spotlight` + `spotlight-card` / `spotlight-grid` | A glow follows the cursor (mouse only). |
 | `data-magnetic` | A call-to-action leans toward the cursor. |
+| `<Gallery photos tiles />` | A photo grid that opens into a full-screen lightbox (arrow keys, swipe, Esc; focus returns to the photo). |
 
 Route changes use React's `<ViewTransition>`: a project's icon and title morph between its card and its case study, and pages slide forward or back. Everything respects `prefers-reduced-motion`, and the scroll-linked effects (parallax, timeline fill, reading progress) are progressive enhancements that only run where the browser supports scroll-driven animations.
 

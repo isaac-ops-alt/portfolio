@@ -21,21 +21,24 @@ const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
 });
 
-const description = `${site.role} ${site.intro}`;
+const title = `${site.name} — Founder, Orvexa Labs · Cybersecurity & Software`;
 
+// The social card image comes from app/opengraph-image.tsx.
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: `${site.name} — Cybersecurity Student`,
+    default: title,
     template: `%s — ${site.name}`,
   },
-  description,
+  description: site.description,
+  authors: [{ name: site.name, url: site.url }],
   openGraph: {
     type: "website",
     url: "/",
-    title: `${site.name} — Cybersecurity Student`,
-    description,
-    images: [{ url: "/images/headshot.jpg", width: 1000, height: 1250, alt: site.name }],
+    siteName: site.name,
+    title,
+    description: site.description,
+    locale: "en_GB",
   },
   twitter: { card: "summary_large_image" },
 };

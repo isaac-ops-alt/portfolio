@@ -637,6 +637,111 @@ body {
 }
 
 /* ------------------------------------------------------------------ */
+/* Featured project: client screenshots stacked like cards.            */
+/* ------------------------------------------------------------------ */
+
+.shot-stack > * {
+  transition:
+    translate 0.9s var(--ease-expo),
+    rotate 0.9s var(--ease-expo);
+}
+/* Cards further back are dimmed with a shade (not opacity, which would let
+   the cards behind show through). */
+.shot-stack > :not(:last-child)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: rgb(8 9 11 / 0.6);
+  transition: opacity 0.9s var(--ease-expo);
+}
+.shot-stack > :nth-child(2)::after {
+  background: rgb(8 9 11 / 0.35);
+}
+/* On hover the stack fans out and the back cards brighten. */
+@media (hover: hover) and (pointer: fine) {
+  .group:hover .shot-stack > :first-child {
+    translate: -5% -6%;
+    rotate: -2deg;
+  }
+  .group:hover .shot-stack > :nth-child(2) {
+    translate: -2% -3%;
+    rotate: -1deg;
+  }
+  .group:hover .shot-stack > :last-child {
+    translate: 3% 3%;
+  }
+  .group:hover .shot-stack > :not(:last-child)::after {
+    opacity: 0.45;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Lightbox                                                            */
+/* ------------------------------------------------------------------ */
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 4.5rem 1rem 1.5rem;
+  border: 0;
+  background: var(--color-bg);
+  color: var(--color-fg);
+  /* Horizontal swipes belong to the gallery, not the browser. */
+  touch-action: pan-y;
+}
+.lightbox[open] {
+  display: flex;
+}
+.lightbox::backdrop {
+  background: transparent;
+}
+@media (min-width: 40rem) {
+  .lightbox {
+    padding: 5rem 6.5rem 2rem;
+  }
+}
+.lightbox-figure {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 72rem;
+  height: 100%;
+  margin: 0 auto;
+  animation: lightbox-in 0.45s var(--ease-expo) both;
+}
+@keyframes lightbox-in {
+  from {
+    opacity: 0;
+    scale: 0.97;
+  }
+}
+.lightbox-btn {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 9999px;
+  border: 1px solid var(--color-line-strong);
+  background: rgb(15 17 20 / 0.85);
+  color: var(--color-fg);
+  transition:
+    background-color 0.2s,
+    border-color 0.2s;
+}
+.lightbox-btn:hover {
+  border-color: var(--color-fg);
+  background: var(--color-surface-2);
+}
+
+/* ------------------------------------------------------------------ */
 /* Scroll-driven motion (progressive enhancement).                     */
 /* ------------------------------------------------------------------ */
 
@@ -709,6 +814,54 @@ body {
       animation-timeline: --rail;
       animation-range: 85% 100%;
     }
+
+    /* The client screenshots deal out from a neat pile as the card arrives.
+       Uses transform, so it composes with the hover fan (translate/rotate). */
+    .shot-stack > :first-child,
+    .shot-stack > :last-child {
+      animation-timeline: view();
+      animation-range: entry 10% cover 55%;
+      animation-fill-mode: both;
+      animation-timing-function: linear;
+    }
+    .shot-stack > :first-child {
+      animation-name: deal-back;
+    }
+    .shot-stack > :last-child {
+      animation-name: deal-front;
+    }
+
+    /* Phone captures drift against their desktop counterparts. */
+    .float-phone {
+      animation: float-phone linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+  }
+}
+
+@keyframes deal-back {
+  from {
+    transform: translate(10%, 10%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes deal-front {
+  from {
+    transform: translate(-10%, -10%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes float-phone {
+  from {
+    transform: translateY(10%);
+  }
+  to {
+    transform: translateY(-10%);
   }
 }
 

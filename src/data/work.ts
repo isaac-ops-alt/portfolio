@@ -12,6 +12,22 @@ export type Evidence = {
   height: number;
 };
 
+export type Shot = { src: string; alt: string; width: number; height: number };
+
+// A live client site delivered through Orvexa Labs. Every claim here is
+// checked against the live site and its source; no invented metrics.
+export type ClientProject = {
+  name: string;
+  sector: string;
+  location: string;
+  url: string;
+  brief: string;
+  built: string[];
+  tech: string[];
+  desktop: Shot;
+  phone: Shot;
+};
+
 export type Project = {
   slug: string;
   category: string;
@@ -19,14 +35,150 @@ export type Project = {
   tags: string[];
   summary: string;
   cta: string;
+  // Shown as a badge wherever the project appears, e.g. "In development".
+  status?: string;
+  // Large image at the top of the case study.
+  cover?: Shot & { caption: string };
   overview: { label: string; value: string }[];
   methodology: Step[];
+  methodologyTitle?: string;
   evidence: Evidence[];
+  clients?: ClientProject[];
   sections: { title: string; items: string[] }[];
   links?: { label: string; href: string }[];
 };
 
+const phone = { width: 780, height: 1688 };
+const desktop = { width: 1440, height: 900 };
+
 export const projects: Project[] = [
+  {
+    slug: "orvexa-labs",
+    category: "Founder · Technology company",
+    title: "Orvexa Labs",
+    tags: ["Founder", "Client websites", "Product development", "Vercel"],
+    summary:
+      "The technology company I founded. Orvexa Labs builds websites and digital products for businesses, offers AI integration and workflow automation, and is developing its own product, Skalen.",
+    cta: "Read the case study",
+    cover: {
+      src: "/images/work/orvexa/orvexa-labs.webp",
+      alt: "The Orvexa Labs homepage, headed 'We build what's next in technology.'",
+      caption: "orvexalab.tech — the company's own site.",
+      ...desktop,
+    },
+    overview: [
+      { label: "My role", value: "Founder" },
+      {
+        label: "Services offered",
+        value: "Web and mobile development, AI integration, business automation and custom software — plus AI workshops for teams",
+      },
+      { label: "Own product", value: "Skalen — an AI-powered behaviour-change companion, in development" },
+      { label: "Client work", value: "Live sites for businesses in automotive repair, beauty and catering" },
+      { label: "Based in", value: "UK · Cameroon" },
+      { label: "Website", value: "orvexalab.tech" },
+    ],
+    methodologyTitle: "How Orvexa works",
+    methodology: [
+      { title: "Discover", body: "Understand the business, its users, the problem and what success looks like." },
+      { title: "Strategise", body: "Decide whether the right answer is software, AI, automation — or a combination." },
+      { title: "Design", body: "Shape the experience, the workflow and the technical approach." },
+      { title: "Build", body: "Develop the product, integration or system." },
+      { title: "Deploy", body: "Launch it and fit it into the client's real environment." },
+      { title: "Improve", body: "Learn from how it's used and keep refining." },
+    ],
+    evidence: [],
+    clients: [
+      {
+        name: "Spray Artists Leicester",
+        sector: "Automotive bodyshop",
+        location: "Leicester",
+        url: "https://sprayartistsleicester.com/",
+        brief: "A local bodyshop that wanted its website to bring in enquiries and show the quality of its repair work.",
+        built: [
+          "A dark, high-contrast single-page site covering services, past work, reviews, areas served and FAQs.",
+          "Three ways to ask for a quote: a form that submits through Formspree, click-to-call, and sending photos on WhatsApp.",
+          "Local-search groundwork: Schema.org AutoRepair structured data with address and opening hours, plus an embedded map.",
+        ],
+        tech: ["HTML", "CSS", "JavaScript", "Formspree", "Schema.org", "Vercel"],
+        desktop: {
+          src: "/images/work/orvexa/spray-artists.webp",
+          alt: "Spray Artists Leicester homepage: 'Expert Car Body Repairs & Resprays in Leicester' over a dark sports car, with quote, call and WhatsApp buttons.",
+          ...desktop,
+        },
+        phone: {
+          src: "/images/work/orvexa/spray-artists-phone.webp",
+          alt: "The Spray Artists Leicester site on a phone, with full-width quote, call and WhatsApp buttons.",
+          ...phone,
+        },
+      },
+      {
+        name: "The Ways of Sam",
+        sector: "Makeup & hair artist",
+        location: "Mansfield & Nottingham",
+        url: "https://thewaysofsam.vercel.app/",
+        brief: "A makeup and hair artist building a premium personal brand, who needed a site that matches the quality of the work.",
+        built: [
+          "A full-viewport video hero that puts the work first.",
+          "Services, reviews and FAQs, with a gallery that opens into a full-screen lightbox.",
+          "Call and WhatsApp contact one tap away, with buttons pinned within reach on phones.",
+        ],
+        tech: ["HTML", "CSS", "JavaScript", "Vercel"],
+        desktop: {
+          src: "/images/work/orvexa/the-ways-of-sam.webp",
+          alt: "The Ways of Sam homepage: 'Luxury Makeup & Hair That Elevates Your Look' over a full-screen video of a client's finished makeup.",
+          ...desktop,
+        },
+        phone: {
+          src: "/images/work/orvexa/the-ways-of-sam-phone.webp",
+          alt: "The Ways of Sam on a phone, with booking buttons pinned to the bottom of the screen.",
+          ...phone,
+        },
+      },
+      {
+        name: "Miss B Catering Services",
+        sector: "Catering & event décor",
+        location: "Leicester",
+        url: "https://missbcateringservices.com/",
+        brief: "A caterer working across African, Caribbean and English cuisine that needed to present its menus, packages and event décor clearly.",
+        built: [
+          "Menus for three cuisine traditions, event packages and a gallery of past events with a lightbox.",
+          "A light and dark theme that the site remembers between visits.",
+          "A cookie-consent banner and Schema.org LocalBusiness structured data, plus quick call and WhatsApp contact.",
+        ],
+        tech: ["HTML", "CSS", "JavaScript", "Schema.org", "Vercel"],
+        desktop: {
+          src: "/images/work/orvexa/miss-b-catering.webp",
+          alt: "Miss B Catering Services homepage: 'African, Caribbean & English Catering Done with Heart' over a styled event table.",
+          ...desktop,
+        },
+        phone: {
+          src: "/images/work/orvexa/miss-b-catering-phone.webp",
+          alt: "The Miss B Catering site on a phone, showing the headline and the quote and menu buttons.",
+          ...phone,
+        },
+      },
+    ],
+    sections: [
+      {
+        title: "What being a founder involves",
+        items: [
+          "Turning a client's description of their business into a scope and a plan.",
+          "Designing and building each site, then launching it — on the client's own domain where they have one.",
+          "Owning the unglamorous details: hosting, contact routes, forms and structured data for local search.",
+          "Running Orvexa's own product work alongside client delivery.",
+        ],
+      },
+      {
+        title: "Why it matters to my security career",
+        items: [
+          "Building products shows me how systems are made — which makes it easier to see how they break.",
+          "Every build forces security decisions: what a form collects, where that data goes and who can reach it.",
+          "Shipping real work for businesses means thinking about users, reliability and trust, not just code.",
+        ],
+      },
+    ],
+    links: [{ label: "Visit orvexalab.tech", href: "https://orvexalab.tech/" }],
+  },
   {
     slug: "penetration-testing-lab",
     category: "Penetration Testing & Vulnerability Assessment",
@@ -256,41 +408,63 @@ export const projects: Project[] = [
     ],
   },
   {
-    slug: "orvexa-labs",
-    category: "Product & Web",
-    title: "Orvexa Labs",
-    tags: ["Next.js", "TypeScript", "Tailwind", "Web"],
-    summary: "Building digital products and web experiences for businesses.",
-    cta: "View project",
+    slug: "skalen",
+    category: "Orvexa Labs product",
+    title: "Skalen",
+    status: "In development",
+    tags: ["AI", "Behaviour change", "Privacy-conscious"],
+    summary:
+      "An AI-powered behaviour-change companion that Orvexa Labs is developing — designed to help people understand their patterns, navigate difficult moments and regain control of their attention and habits.",
+    cta: "See what's planned",
+    cover: {
+      src: "/images/work/skalen/skalen.webp",
+      alt: "The Skalen product card on orvexalab.tech, marked 'Currently in development' and 'Coming soon', listing its planned features.",
+      caption: "Skalen as currently presented on orvexalab.tech.",
+      width: 1200,
+      height: 720,
+    },
     overview: [
-      { label: "What it is", value: "A studio for building digital products and web experiences for businesses." },
-      { label: "Stack", value: "Next.js · TypeScript · Tailwind CSS" },
-      { label: "Focus", value: "Fast, modern websites and products that solve real business problems" },
+      { label: "Status", value: "In development — not yet launched" },
+      { label: "Built by", value: "Orvexa Labs" },
+      { label: "What it is", value: "An AI-powered behaviour-change companion" },
+      { label: "Results", value: "None to report yet — no launch, users or metrics" },
     ],
     methodology: [],
-    // TODO: add screenshots of Orvexa Labs work.
     evidence: [],
     sections: [
       {
-        title: "Why it matters to my security career",
+        title: "Documented features",
         items: [
-          "Building products shows me how systems are made — which makes it easier to see how they break.",
-          "Shipping real work for businesses means thinking about users, reliability and trust, not just code.",
+          "AI-powered coaching",
+          "Personalised behavioural insights",
+          "Daily check-ins",
+          "Journaling",
+          "In-the-moment support",
+          "Privacy-conscious architecture",
+        ],
+      },
+      {
+        title: "What I can say today",
+        items: [
+          "Skalen is in development and hasn't launched.",
+          "This page lists only the features Orvexa Labs has published — there are no launch dates, user numbers or results to report yet.",
+          "I'll write it up properly once there's something real to show.",
         ],
       },
     ],
+    links: [{ label: "Skalen on orvexalab.tech", href: "https://orvexalab.tech/" }],
   },
   {
     slug: "this-portfolio",
     category: "Personal Project",
     title: "This Portfolio",
-    tags: ["Next.js", "TypeScript", "Tailwind CSS", "Vercel"],
+    tags: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Vercel"],
     summary:
       "Designed and developed my personal portfolio from scratch — fast, accessible and built to be read in seconds.",
     cta: "How it's built",
     overview: [
       { label: "Goal", value: "Show who I am and what I can do within five seconds of landing." },
-      { label: "Stack", value: "Next.js App Router · TypeScript · Tailwind CSS" },
+      { label: "Stack", value: "Next.js App Router · React · TypeScript · Tailwind CSS · Vercel" },
       { label: "Targets", value: "95+ Lighthouse across performance, accessibility, SEO and best practices" },
     ],
     methodology: [
@@ -303,8 +477,16 @@ export const projects: Project[] = [
         body: "Every page is pre-rendered at build time, so it loads fast and has almost nothing to attack.",
       },
       {
-        title: "Motion with restraint",
-        body: "Subtle reveals and an interactive network background that respects reduced-motion settings.",
+        title: "Motion that explains",
+        body: "Page transitions use React's View Transitions — a project's icon and title travel from its card into its case study — alongside scroll-linked reveals. No animation library, and reduced-motion settings are respected throughout.",
+      },
+      {
+        title: "Smooth on phones",
+        body: "Profiled on an emulated phone with a throttled CPU, then moved continuous effects onto the GPU and paused the hero animation while scrolling.",
+      },
+      {
+        title: "Searchable and shareable",
+        body: "Structured data, a generated social card and a sitemap, so search engines and link previews describe the site accurately.",
       },
     ],
     evidence: [],
