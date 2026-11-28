@@ -24,11 +24,11 @@ All content lives in `src/data/` — you rarely need to touch the components.
 
 Keep every claim verifiable: no invented metrics, testimonials or tools. Client-site screenshots are real captures of the live sites (`public/images/work/`), and event photos live in `public/images/events/`.
 
-To-dos:
+## CV
 
-1. To update your CV, replace the PDF in `public/` (path set in `src/data/site.ts`).
-2. Rewrite each earlier event's `takeaway` in your own words.
-3. Add a start date for the Founder role in `src/data/profile.ts` (it currently reads "Current").
+The downloadable CV is `public/Isaac_Godwin_Mvodo_Ngoo_Cybersecurity_CV.pdf`. Its editable source is `cv/cv.html`: edit it, open it in Chrome, then Print → Save as PDF (A4, margins "None", background graphics on), keep it to one page, and save over the PDF in `public/` with the same name so existing links keep working.
+
+To-do: rewrite each earlier event's `takeaway` in your own words.
 
 ## Motion
 
