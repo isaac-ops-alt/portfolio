@@ -1,5 +1,6 @@
-// Selected Work + case studies.
-// Each project renders a card on the homepage and a full case study at /work/<slug>.
+// Case studies, each at /work/<slug>. Homepage order and previews are in home.ts.
+
+import { socLab } from "./soc-lab";
 
 export type Step = { title: string; body: string };
 
@@ -28,6 +29,31 @@ export type ClientProject = {
   phone: Shot;
 };
 
+// Building blocks for longer case studies (see `chapters` below).
+export type ChapterBlock =
+  | { type: "p"; text: string }
+  | { type: "list"; title?: string; items: string[] }
+  // Grouped facts, e.g. a hardware or tooling breakdown.
+  | { type: "specs"; groups: { title: string; items: string[] }[] }
+  | { type: "table"; caption: string; head: string[]; rows: string[][] }
+  // An ordered sequence: an investigation or a controlled test.
+  | { type: "timeline"; label: string; steps: { mark: string; title: string; body: string }[] }
+  // One finding or limit worth stopping on.
+  | { type: "callout"; label: string; text: string };
+
+export type Chapter = {
+  id: string;
+  title: string;
+  intro?: string;
+  // "ink" gives the chapter a full-width dark band.
+  tone?: "ink";
+  facts?: { label: string; value: string }[];
+  blocks: ChapterBlock[];
+  link?: { label: string; href: string };
+};
+
+export type Metric = { value: string; label: string };
+
 export type Project = {
   slug: string;
   category: string;
@@ -37,6 +63,21 @@ export type Project = {
   cta: string;
   // Shown as a badge wherever the project appears, e.g. "In development".
   status?: string;
+  // When the work took place, e.g. "November – December 2026".
+  period?: string;
+  // The question the case study opens with, a short answer, and what kind of
+  // work it was (client, lab, simulation) so nobody has to guess.
+  opening?: { question: string; answer: string; setting: string };
+  // Page title and description for search results, when the defaults won't do.
+  seo?: { title: string; description: string };
+  // Figures taken directly from the project's own documentation.
+  metrics?: Metric[];
+  // Name of a diagram component to draw near the top (see app/work/[slug]).
+  diagram?: "soc-lab";
+  chapters?: Chapter[];
+  // Explainer video. Leave it out and nothing is rendered. To add one later:
+  // video: { src: "/video/soc-lab.mp4", poster: "/video/soc-lab.jpg", title: "…", captions: "/video/soc-lab.vtt" }
+  video?: { src: string; title: string; poster?: string; captions?: string };
   // Large image at the top of the case study.
   cover?: Shot & { caption: string };
   overview: { label: string; value: string }[];
@@ -54,6 +95,12 @@ const desktop = { width: 1440, height: 900 };
 export const projects: Project[] = [
   {
     slug: "orvexa-labs",
+    opening: {
+      question: "What can a driver do with a photo of a dent?",
+      answer:
+        "On the site I built for Spray Artists Leicester, they can send it to the bodyshop on WhatsApp. Without a photo, they can call or describe the damage in a form.",
+      setting: "Client work, live on the web. The other two client sites are below.",
+    },
     category: "Founder · Technology company",
     title: "Orvexa Labs",
     tags: ["Founder", "Client websites", "Product development", "Vercel"],
@@ -179,8 +226,16 @@ export const projects: Project[] = [
     ],
     links: [{ label: "Visit orvexalab.tech", href: "https://orvexalab.tech/" }],
   },
+  socLab,
   {
     slug: "penetration-testing-lab",
+    opening: {
+      question: "What would I check first today?",
+      answer:
+        "The inventory. The way into this machine had been patched since March 2017. A host only stays exploitable that long if nobody knows it's there, or nobody owns it.",
+      setting:
+        "An authorised test on my own isolated Windows lab. It is separate from my internship at the Port Authority of Douala.",
+    },
     category: "Penetration Testing & Vulnerability Assessment",
     title: "Windows Security Lab",
     tags: ["Kali Linux", "Nmap", "Metasploit", "Meterpreter", "VirtualBox"],
@@ -256,7 +311,7 @@ export const projects: Project[] = [
       },
       {
         src: "/images/lab6.png",
-        caption: "Post-exploitation — extracting local account password hashes from the compromised host.",
+        caption: "Post-exploitation — extracting local account password hashes from the compromised host. Hash values blurred.",
         width: 935,
         height: 152,
       },
@@ -290,6 +345,12 @@ export const projects: Project[] = [
   },
   {
     slug: "enterprise-network",
+    opening: {
+      question: "Why did the wireless clients disappear?",
+      answer:
+        "One cable was in the wireless router's Internet (WAN) port. Moving it to an Ethernet port and running 'no shutdown' brought the link back up.",
+      setting: "A three-branch simulation built in Cisco Packet Tracer.",
+    },
     category: "Enterprise Network Design & Security",
     title: "SkyGrid Networks — Enterprise Network",
     tags: ["Cisco", "OSPF", "VLANs", "VLSM", "SSH", "DNS"],
@@ -361,7 +422,7 @@ export const projects: Project[] = [
       },
       {
         src: "/images/net5.png",
-        caption: "IT VLAN — IT-01 reaching IT-05 (210.165.10.82) across the switched segment.",
+        caption: "IT VLAN — IT-01 reaching IT-05 (210.165.10.82), 4 of 4 replies.",
         width: 502,
         height: 432,
       },
@@ -376,7 +437,7 @@ export const projects: Project[] = [
       {
         title: "Testing & verification",
         items: [
-          "Every ping test returned all four replies with 0% loss — where the first packet dropped, ARP resolution explained the one-off delay before traffic settled.",
+          "The ping tests captured above each returned all four replies. Where a first packet dropped in an earlier run, ARP resolution explained the one-off loss, and repeat tests were clean.",
           "Traceroute showed a single hop for same-subnet traffic and multiple hops between sites, matching the OSPF-computed paths.",
           "Both local switching and inter-VLAN routing were confirmed — traffic stayed within a VLAN where it should, and crossed the core only when it had to.",
         ],
@@ -409,6 +470,12 @@ export const projects: Project[] = [
   },
   {
     slug: "skalen",
+    opening: {
+      question: "What am I still trying to learn?",
+      answer:
+        "How an AI companion can support someone in a difficult moment while staying privacy-conscious. Skalen hasn't launched, so I don't have results to share yet.",
+      setting: "An Orvexa Labs product, in development.",
+    },
     category: "Orvexa Labs product",
     title: "Skalen",
     status: "In development",
@@ -456,41 +523,52 @@ export const projects: Project[] = [
   },
   {
     slug: "this-portfolio",
+    opening: {
+      question: "Why move a note to the front?",
+      answer:
+        "The old homepage opened with broad statements about me, and the story that best explains how I think sat near the bottom. Now the name comes first and that story comes second.",
+      setting: "A personal project. You're reading it.",
+    },
     category: "Personal Project",
     title: "This Portfolio",
     tags: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Vercel"],
     summary:
-      "Designed and developed my personal portfolio from scratch — fast, accessible and built to be read in seconds.",
+      "I designed and built this site from scratch. It opens with a story about inventory, because that story shows how I think better than a list of interests does.",
     cta: "How it's built",
     overview: [
-      { label: "Goal", value: "Show who I am and what I can do within five seconds of landing." },
+      { label: "Goal", value: "Get a recruiter to a lab, or a client to a finished website, in one or two clicks." },
       { label: "Stack", value: "Next.js App Router · React · TypeScript · Tailwind CSS · Vercel" },
-      { label: "Targets", value: "95+ Lighthouse across performance, accessibility, SEO and best practices" },
+      { label: "Lighthouse target", value: "95+ in every category. This is a goal, not a measured score." },
     ],
+    methodologyTitle: "Decisions",
     methodology: [
       {
-        title: "Structure first",
-        body: "Organised the page around what a recruiter asks: who is he, what can he do, does he really know it, how do I contact him.",
+        title: "One subject across the fold",
+        body: "On a wide screen, the dark field-note panel stays in view while the page moves from the introduction to the story. It follows the scroll position, so it runs backwards too.",
+      },
+      {
+        title: "The still version came first",
+        body: "Every word and link works without the animation. Phones, short windows, reduced-motion settings and browsers without scroll-driven animation get a normal page.",
+      },
+      {
+        title: "Questions before summaries",
+        body: "Each case study opens with a question, a short answer and a plain statement of whether it was client work, a lab or a simulation.",
       },
       {
         title: "Statically generated",
-        body: "Every page is pre-rendered at build time, so it loads fast and has almost nothing to attack.",
-      },
-      {
-        title: "Motion that explains",
-        body: "Page transitions use React's View Transitions — a project's icon and title travel from its card into its case study — alongside scroll-linked reveals. No animation library, and reduced-motion settings are respected throughout.",
-      },
-      {
-        title: "Smooth on phones",
-        body: "Profiled on an emulated phone with a throttled CPU, then moved continuous effects onto the GPU and paused the hero animation while scrolling.",
-      },
-      {
-        title: "Searchable and shareable",
-        body: "Structured data, a generated social card and a sitemap, so search engines and link previews describe the site accurately.",
+        body: "Every page is pre-rendered at build time, with structured data, a sitemap and a generated social card.",
       },
     ],
     evidence: [],
-    sections: [],
+    sections: [
+      {
+        title: "What changed in the reading order",
+        items: [
+          "Before: introduction, work, experience, tools, events, about, notes, contact.",
+          "Now: introduction, first field note, work, second field note and events, experience, tools, about, contact.",
+        ],
+      },
+    ],
   },
 ];
 

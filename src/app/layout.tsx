@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Space_Grotesk } from "next/font/google";
+import { Fraunces, Geist, Geist_Mono, Space_Grotesk } from "next/font/google";
+import Link from "next/link";
 import Nav from "@/components/Nav";
-import PointerEffects from "@/components/PointerEffects";
-import RevealObserver from "@/components/RevealObserver";
-import { site } from "@/data/site";
+import { ArrowUpRight } from "@/components/Icons";
+import { isExternal } from "@/components/ui";
+import { nav, secondaryNav, site, socials } from "@/data/site";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -19,6 +20,14 @@ const geistMono = Geist_Mono({
 const spaceGrotesk = Space_Grotesk({
   variable: "--font-space",
   subsets: ["latin"],
+});
+
+// Italic only, for the few words that carry the hand-drawn underline.
+const fraunces = Fraunces({
+  variable: "--font-fraunces",
+  subsets: ["latin"],
+  style: "italic",
+  axes: ["WONK", "opsz"],
 });
 
 const title = `${site.name} — Founder, Orvexa Labs · Cybersecurity & Software`;
@@ -44,7 +53,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#08090b",
+  themeColor: "#c1b4fa",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -55,7 +64,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       // so they never fight the page transition.
       data-scroll-behavior="smooth"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} ${spaceGrotesk.variable} antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${spaceGrotesk.variable} ${fraunces.variable} antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
@@ -63,23 +72,56 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-svh font-sans">
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-fg focus:px-4 focus:py-2 focus:text-bg"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:bg-ink focus:px-4 focus:py-3 focus:text-paper"
         >
           Skip to content
         </a>
         <Nav />
         <main id="main">{children}</main>
-        <footer className="border-t border-line">
-          <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-8 font-mono text-xs text-muted sm:flex-row sm:justify-between sm:px-6">
-            <p>
-              © {new Date().getFullYear()} {site.name}
-            </p>
-            <p>Designed &amp; built with Next.js, TypeScript and Tailwind CSS.</p>
-          </div>
-        </footer>
-        <RevealObserver />
-        <PointerEffects />
+        <Footer />
       </body>
     </html>
+  );
+}
+
+function Footer() {
+  return (
+    <footer data-tone="lilac" className="tone-lilac">
+      <div className="wrap">
+        <div className="border-t border-line-strong py-8">
+          <div className="flex flex-col gap-x-10 gap-y-4 lg:flex-row lg:items-center lg:justify-between">
+            <p className="font-display text-xl font-bold tracking-tight">{site.name}</p>
+            <ul className="flex flex-wrap gap-x-8">
+              {socials.map((s) => (
+                <li key={s.label}>
+                  <a
+                    href={s.href}
+                    {...(isExternal(s.href) && { target: "_blank", rel: "noopener noreferrer" })}
+                    className="link !gap-2"
+                  >
+                    <span>{s.label}</span>
+                    <ArrowUpRight className="size-4" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="mt-6 flex flex-col gap-4 text-sm lg:flex-row lg:items-center lg:justify-between">
+            <nav aria-label="Footer">
+              <ul className="flex flex-wrap gap-x-6">
+                {[...nav, ...secondaryNav].map((item) => (
+                  <li key={item.href}>
+                    <Link href={item.href} className="block py-2.5 hover:underline">
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+            <p>© {new Date().getFullYear()}. Built with Next.js, TypeScript and Tailwind CSS.</p>
+          </div>
+        </div>
+      </div>
+    </footer>
   );
 }

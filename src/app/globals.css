@@ -1,554 +1,162 @@
 @import "tailwindcss";
 
 @theme {
-  --color-bg: #08090b;
-  --color-surface: #0f1114;
-  --color-surface-2: #15181c;
-  --color-fg: #f4f4f5;
-  --color-muted: #8a8f98;
-  --color-line: rgb(255 255 255 / 0.08);
-  --color-line-strong: rgb(255 255 255 / 0.16);
-  --color-accent: #7c5cff;
-  --color-accent-soft: #a99bff;
+  --color-lilac: #c1b4fa;
+  --color-paper: #f6f5ef;
+  --color-ink: #171421;
+  --color-violet: #4931c5;
+
+  /* Role colours. Each .tone-* class below re-points them for its section. */
+  --color-bg: #f6f5ef;
+  --color-fg: #171421;
+  --color-muted: #5a5666;
+  --color-line: rgb(23 20 33 / 0.22);
+  --color-line-strong: #171421;
+  --color-accent: #4931c5;
 
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --font-display: var(--font-space), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
 
-  /* Motion: one decisive curve for arrivals, one for things that travel. */
-  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-glide: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-out-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-.font-display {
-  font-family: var(--font-display);
-  letter-spacing: -0.02em;
-}
-
-:root {
-  color-scheme: dark;
-}
-
-html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 5rem;
-}
-
-body {
-  background: var(--color-bg);
-  color: var(--color-fg);
-}
-
-::selection {
-  background: var(--color-accent);
-  color: #fff;
-}
-
-:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 3px;
-  border-radius: 6px;
-}
-
-.no-scrollbar {
-  scrollbar-width: none;
-}
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-
-/* ------------------------------------------------------------------ */
-/* Scroll reveal — content is only hidden once JS is confirmed running. */
-/* ------------------------------------------------------------------ */
-
-.js [data-reveal] {
-  opacity: 0;
-  transform: translateY(15px);
-  transition:
-    opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
-    transform 0.9s var(--ease-expo);
-  transition-delay: var(--reveal-delay, 0ms);
-}
-.js [data-reveal][data-visible] {
-  opacity: 1;
-  transform: none;
-}
-
-/* Images unmask from their centre instead of sliding. --clip-r matches the
-   element's corner radius. */
-.js [data-reveal="clip"] {
-  opacity: 1;
-  transform: none;
-  clip-path: inset(10% 8% 10% 8% round var(--clip-r, 1.5rem));
-  transition: clip-path 1.3s var(--ease-expo);
-  transition-delay: var(--reveal-delay, 0ms);
-}
-.js [data-reveal="clip"][data-visible] {
-  clip-path: inset(0 round var(--clip-r, 1.5rem));
-}
-
-/* Children of a [data-stagger] list cascade in after their revealed parent
-   (or after the list itself, when the list is the revealed element). */
-.js [data-reveal] [data-stagger] > *,
-.js [data-reveal][data-stagger] > * {
-  opacity: 0;
-  translate: 0 8px;
-  transition:
-    opacity 0.5s ease-out,
-    translate 0.7s var(--ease-expo);
-  transition-delay: calc(var(--reveal-delay, 0ms) + 160ms + var(--i, 0) * 40ms);
-}
-.js [data-reveal][data-visible] [data-stagger] > *,
-.js [data-reveal][data-visible][data-stagger] > * {
-  opacity: 1;
-  translate: none;
-}
-
-/* Used for one frame after a client-side navigation so on-screen content is
-   already settled when the view transition takes its snapshot. */
-.reveal-instant [data-reveal],
-.reveal-instant [data-reveal]::after,
-.reveal-instant [data-reveal] * {
-  transition: none !important;
-}
-
-/* ------------------------------------------------------------------ */
-/* Masked word rise — headings lift out from behind their baseline.    */
-/* ------------------------------------------------------------------ */
-
-/* The mask's bottom padding leaves room for descenders on tightly leaded
-   headings; the negative margin cancels it so layout is unchanged. Words
-   start one full height plus that padding below, i.e. fully hidden. */
-.word {
-  display: inline-block;
-  overflow: hidden;
-  vertical-align: top;
-  padding: 0 0.04em 0.24em;
-  margin: 0 -0.04em -0.24em;
-}
-.word > span {
-  display: inline-block;
-}
-
-.js [data-reveal] .word > span {
-  translate: 0 calc(100% + 0.24em);
-  transition: translate 1.1s var(--ease-expo);
-  transition-delay: calc(var(--reveal-delay, 0ms) + 60ms + var(--i, 0) * 45ms);
-}
-.js [data-reveal][data-visible] .word > span {
-  translate: none;
-}
-
-/* ------------------------------------------------------------------ */
-/* Page-load choreography (pure CSS, so it never waits on hydration).  */
-/* ------------------------------------------------------------------ */
-
-.intro {
-  animation: intro-up 1s var(--ease-expo) both;
-  animation-delay: var(--d, 0ms);
-}
-.intro-words .word > span {
-  animation: word-rise 1.2s var(--ease-expo) both;
-  animation-delay: calc(var(--d, 0ms) + var(--i, 0) * 75ms);
-}
-
-@keyframes intro-up {
-  from {
-    opacity: 0;
-    translate: 0 18px;
+@layer base {
+  :root {
+    color-scheme: light;
+    --header-h: 64px;
+    --gutter: clamp(20px, 3.52vw, 64px);
+    /* Page width the layout scales against; also used by the scroll ranges. */
+    --page: min(100vw, 1600px);
   }
-}
-@keyframes word-rise {
-  from {
-    translate: 0 calc(100% + 0.24em);
+  @media (min-width: 64rem) {
+    :root {
+      --header-h: 82px;
+    }
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: var(--header-h);
+    background: var(--color-paper);
+  }
+
+  body {
+    background: var(--color-bg);
+    color: var(--color-fg);
+  }
+
+  ::selection {
+    background: var(--color-ink);
+    color: var(--color-lilac);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 4px;
   }
 }
 
-/* Portrait: a scanner sweeps down and the image resolves behind it. */
-.portrait-reveal {
-  animation: unmask-down 1.5s var(--ease-glide) both;
-  animation-delay: var(--d, 0ms);
-}
-.portrait-reveal img {
-  animation: settle 2s var(--ease-expo) both;
-  animation-delay: var(--d, 0ms);
-}
-.scan {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  animation: scan-down 1.5s var(--ease-glide) both;
-  animation-delay: var(--d, 0ms);
-}
-.scan::before {
-  content: "";
-  position: absolute;
-  inset-inline: 0;
-  bottom: 100%;
-  height: 45%;
-  background: linear-gradient(to bottom, transparent, rgb(124 92 255 / 0.28));
-}
-.scan::after {
-  content: "";
-  position: absolute;
-  inset-inline: 0;
-  top: -1px;
-  height: 2px;
-  background: var(--color-accent-soft);
-  box-shadow:
-    0 0 14px 2px rgb(124 92 255 / 0.9),
-    0 0 40px 6px rgb(124 92 255 / 0.35);
-}
-
-@keyframes unmask-down {
-  from {
-    clip-path: inset(0 0 100% 0);
+@layer components {
+  .tone-lilac {
+    --color-bg: var(--color-lilac);
+    --color-muted: #2f2946;
+    --color-line: rgb(23 20 33 / 0.35);
+    --color-accent: var(--color-ink);
+    background: var(--color-bg);
+    color: var(--color-fg);
   }
-  to {
-    clip-path: inset(0 0 0 0);
+  .tone-ink {
+    --color-bg: var(--color-ink);
+    --color-fg: var(--color-paper);
+    --color-muted: #b6b1c6;
+    --color-line: rgb(246 245 239 / 0.24);
+    --color-line-strong: rgb(246 245 239 / 0.6);
+    --color-accent: var(--color-lilac);
+    background: var(--color-bg);
+    color: var(--color-fg);
   }
-}
-@keyframes settle {
-  from {
-    scale: 1.14;
+  .tone-paper {
+    background: var(--color-bg);
+    color: var(--color-fg);
   }
-}
-@keyframes scan-down {
-  from {
-    translate: 0 0;
-    opacity: 1;
+
+  .wrap {
+    width: 100%;
+    max-width: 1600px;
+    margin-inline: auto;
+    padding-inline: var(--gutter);
   }
-  88% {
-    opacity: 1;
+
+  .display {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.045em;
+    line-height: 1;
   }
-  to {
-    translate: 0 100%;
-    opacity: 0;
+
+  .label {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    text-transform: uppercase;
   }
-}
 
-/* A comet of light orbiting the portrait frame. The conic gradient sits on an
-   oversized square that rotates (a GPU-only transform), clipped to the frame;
-   the portrait covers all of it except the 1px rim. */
-.frame-glow {
-  overflow: hidden;
-  background: linear-gradient(to bottom, rgb(124 92 255 / 0.45), rgb(255 255 255 / 0.08) 45%, transparent);
-}
-.frame-glow::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 200%;
-  aspect-ratio: 1;
-  translate: -50% -50%;
-  background: conic-gradient(
-    transparent 0 62%,
-    rgb(124 92 255 / 0.85) 76%,
-    rgb(169 155 255) 80%,
-    transparent 90%
-  );
-  animation: orbit 9s linear infinite;
-}
-@keyframes orbit {
-  to {
-    rotate: 1turn;
+  /* The project whose preview is showing. Violet and grey are too faint on lilac. */
+  @media (min-width: 64rem) {
+    .row-active {
+      --color-muted: #2f2946;
+      --color-accent: var(--color-ink);
+      background: var(--color-lilac);
+    }
   }
-}
 
-/* Ambient glow behind the hero drifts like slow breathing. A radial gradient
-   rather than a blurred circle: it looks the same but costs nothing per frame. */
-.orb {
-  translate: -50% 0;
-  background: radial-gradient(
-    closest-side,
-    rgb(124 92 255 / 0.11),
-    rgb(124 92 255 / 0.07) 40%,
-    rgb(124 92 255 / 0.025) 70%,
-    transparent
-  );
-  animation: orb-drift 16s ease-in-out infinite alternate;
-}
-@keyframes orb-drift {
-  0% {
-    translate: -50% 0;
-    scale: 1;
+  /* The words where my thinking changes. */
+  .turn {
+    position: relative;
+    display: inline-block;
+    font-family: var(--font-fraunces), Georgia, serif;
+    font-style: italic;
+    font-weight: 500;
+    font-variation-settings: "WONK" 1;
+    letter-spacing: -0.035em;
+    white-space: nowrap;
   }
-  50% {
-    translate: -42% 8%;
-    scale: 1.1;
+  .turn > svg {
+    position: absolute;
+    left: 0;
+    top: 100%;
+    width: 104%;
+    height: 0.16em;
+    overflow: visible;
+    color: var(--color-accent);
+    pointer-events: none;
   }
-  100% {
-    translate: -58% -4%;
-    scale: 0.94;
+
+  /* Text link with an underline and an arrow; the padding makes a full tap target. */
+  .link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding-block: 0.6rem;
+    font-weight: 600;
   }
-}
-
-/* "Scroll" cue: a pulse travels down a hairline. Only on screens tall
-   enough that it can't collide with the hero content. */
-.scroll-cue {
-  display: none;
-}
-@media (min-width: 48rem) and (min-height: 820px) {
-  .scroll-cue {
-    display: flex;
+  .link > span:first-child {
+    border-bottom: 1.5px solid currentColor;
+    padding-bottom: 0.15rem;
   }
-}
-.cue-line {
-  position: relative;
-  width: 1px;
-  height: 44px;
-  overflow: hidden;
-  background: var(--color-line-strong);
-}
-.cue-line::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 1px;
-  height: 40%;
-  background: var(--color-accent-soft);
-  animation: cue 2.4s var(--ease-glide) infinite;
-}
-@keyframes cue {
-  from {
-    translate: 0 -100%;
+  .link > svg {
+    flex: none;
+    transition: translate 0.25s var(--ease-out-soft);
   }
-  to {
-    translate: 0 260%;
+  @media (hover: hover) {
+    .link:hover > svg {
+      translate: 3px 0;
+    }
+    .link:hover > svg[data-up] {
+      translate: 2px -2px;
+    }
   }
-}
-
-/* ------------------------------------------------------------------ */
-/* Status beacon — a breathing core with two staggered radar rings.    */
-/* ------------------------------------------------------------------ */
-
-.beacon {
-  position: relative;
-  display: inline-flex;
-  width: 9px;
-  height: 9px;
-  border-radius: 9999px;
-  background: #34d399;
-  box-shadow: 0 0 5px 1px rgb(52 211 153 / 0.45);
-}
-/* The breathing glow is its own layer animating opacity, which the GPU can
-   run alone — animating box-shadow would repaint on every frame. */
-.beacon > span {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  box-shadow: 0 0 11px 3px rgb(52 211 153 / 0.9);
-  opacity: 0;
-  animation: beacon-core 2.6s ease-in-out infinite;
-}
-.beacon::before,
-.beacon::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  border: 1px solid rgb(52 211 153 / 0.7);
-  animation: beacon-ring 2.6s ease-out infinite;
-}
-.beacon::after {
-  animation-delay: 1.3s;
-}
-
-@keyframes beacon-ring {
-  0% {
-    transform: scale(1);
-    opacity: 0.8;
-  }
-  100% {
-    transform: scale(3.6);
-    opacity: 0;
-  }
-}
-
-@keyframes beacon-core {
-  50% {
-    opacity: 1;
-  }
-}
-
-/* ------------------------------------------------------------------ */
-/* Decrypt text — the real text stays in the DOM; glyphs sit on top.   */
-/* ------------------------------------------------------------------ */
-
-[data-scramble],
-[data-scramble-text] {
-  display: inline-block;
-  position: relative;
-}
-.scrambling {
-  -webkit-text-fill-color: transparent;
-}
-.scramble-overlay {
-  position: absolute;
-  inset: 0;
-  white-space: pre-wrap;
-  pointer-events: none;
-  -webkit-text-fill-color: initial;
-}
-
-/* ------------------------------------------------------------------ */
-/* Pointer spotlight — position comes from --mx / --my (PointerEffects). */
-/* ------------------------------------------------------------------ */
-
-/* Grids drawn with 1px gaps: the light shows only through the gaps. */
-.spotlight-grid {
-  position: relative;
-  isolation: isolate;
-}
-.spotlight-grid::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: radial-gradient(
-    380px circle at var(--mx, 50%) var(--my, 50%),
-    rgb(169 155 255 / 0.75),
-    rgb(124 92 255 / 0.25) 40%,
-    transparent 70%
-  );
-  opacity: 0;
-  transition: opacity 0.5s ease;
-}
-
-/* Cards: a lit border plus a soft wash beneath the cursor. */
-.spotlight-card {
-  position: relative;
-  isolation: isolate;
-}
-.spotlight-card::before,
-.spotlight-card::after {
-  content: "";
-  position: absolute;
-  pointer-events: none;
-  border-radius: inherit;
-  opacity: 0;
-  transition: opacity 0.5s ease;
-}
-.spotlight-card::before {
-  inset: -1px;
-  padding: 1px;
-  background: radial-gradient(
-    280px circle at var(--mx, 50%) var(--my, 50%),
-    rgb(169 155 255 / 0.9),
-    transparent 70%
-  );
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask:
-    linear-gradient(#000 0 0) content-box exclude,
-    linear-gradient(#000 0 0);
-}
-.spotlight-card::after {
-  inset: 0;
-  z-index: -1;
-  background: radial-gradient(
-    460px circle at var(--mx, 50%) var(--my, 50%),
-    rgb(124 92 255 / 0.13),
-    transparent 65%
-  );
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .spotlight-grid:hover::before,
-  .spotlight-card:hover::before,
-  .spotlight-card:hover::after {
-    opacity: 1;
-  }
-}
-
-/* Magnetic CTAs ease toward the cursor; the offset is set from JS. */
-[data-magnetic] {
-  transition:
-    translate 0.5s var(--ease-expo),
-    color 0.2s,
-    background-color 0.2s,
-    border-color 0.2s;
-}
-
-/* ------------------------------------------------------------------ */
-/* Timelines and lists                                                 */
-/* ------------------------------------------------------------------ */
-
-/* Nodes light up as their entry arrives. */
-.node,
-.node-ring {
-  transition:
-    background-color 0.6s ease,
-    border-color 0.6s ease,
-    box-shadow 0.6s ease,
-    color 0.6s ease;
-  transition-delay: calc(var(--reveal-delay, 0ms) + 220ms);
-}
-.js [data-visible] .node {
-  border-color: var(--color-accent);
-  background-color: var(--color-accent);
-  box-shadow:
-    0 0 0 4px rgb(124 92 255 / 0.15),
-    0 0 14px rgb(124 92 255 / 0.7);
-}
-.js [data-visible] .node-ring {
-  border-color: rgb(124 92 255 / 0.6);
-  color: var(--color-fg);
-  box-shadow:
-    0 0 0 4px rgb(124 92 255 / 0.08),
-    0 0 18px rgb(124 92 255 / 0.25);
-}
-
-/* Progress line along a timeline. Filled by scroll where supported. */
-.track-fill {
-  display: none;
-}
-
-/* Row dividers draw themselves left to right. */
-.rule {
-  position: relative;
-}
-.rule::after {
-  content: "";
-  position: absolute;
-  inset-inline: 0;
-  bottom: 0;
-  height: 1px;
-  background: var(--color-line);
-  transform-origin: left;
-}
-.js .rule[data-reveal]::after {
-  scale: 0 1;
-  transition: scale 1.2s var(--ease-expo);
-  transition-delay: calc(var(--reveal-delay, 0ms) + 100ms);
-}
-.js .rule[data-reveal][data-visible]::after {
-  scale: 1 1;
-}
-
-/* Horizontal rail fades out at its trailing edge. The fade is an overlay so
-   that clearing it at the end of the rail is a cheap opacity change. */
-.rail {
-  position: relative;
-  timeline-scope: --rail;
-}
-.rail > ul {
-  scroll-timeline: --rail inline;
-}
-.rail::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 1rem;
-  width: 56px;
-  pointer-events: none;
-  background: linear-gradient(to left, var(--color-bg), transparent);
 }
 
 /* ------------------------------------------------------------------ */
@@ -556,123 +164,351 @@ body {
 /* ------------------------------------------------------------------ */
 
 .site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
   transition:
-    translate 0.5s var(--ease-expo),
-    background-color 0.4s ease,
-    border-color 0.4s ease;
+    background-color 0.25s ease,
+    color 0.25s ease;
 }
-.site-header[data-hidden]:not(:focus-within) {
-  translate: 0 -100%;
+/* Without scripting the header can't follow the page's colours, so it stays put. */
+html:not(.js) .site-header {
+  position: static;
 }
-
-.nav-pill {
-  transition:
-    translate 0.5s var(--ease-expo),
-    width 0.5s var(--ease-expo),
-    opacity 0.3s ease;
-}
-
-.scroll-progress {
+html:not(.js) .menu-button {
   display: none;
 }
 
-/* Hamburger bars fold into a cross. */
-.burger > span {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 18px;
-  height: 1.5px;
-  margin: -0.75px 0 0 -9px;
-  border-radius: 1px;
-  background: currentColor;
-  transition:
-    translate 0.4s var(--ease-expo),
-    rotate 0.4s var(--ease-expo);
+/* ------------------------------------------------------------------ */
+/* Opening and first field note                                        */
+/*                                                                     */
+/* The base rules are a normal page: a lilac opening, then a paper     */
+/* excerpt. The enhancement further down only adds movement.           */
+/* ------------------------------------------------------------------ */
+
+.opening {
+  --color-bg: var(--color-lilac);
+  --color-muted: #2f2946;
+  --color-accent: var(--color-ink);
+  background: var(--color-lilac);
 }
-.burger > span:first-child {
-  translate: 0 -4px;
-}
-.burger > span:last-child {
-  translate: 0 4px;
-}
-[aria-expanded="true"] .burger > span:first-child {
-  translate: 0 0;
-  rotate: 45deg;
-}
-[aria-expanded="true"] .burger > span:last-child {
-  translate: 0 0;
-  rotate: -45deg;
+.opening,
+.excerpt {
+  display: grid;
+  padding-inline: max(var(--gutter), calc((100% - 1600px) / 2 + var(--gutter)));
 }
 
-/* Mobile menu unfolds; its items cascade in. */
-.mobile-menu {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 0.5s var(--ease-expo);
+.s-name {
+  container-type: inline-size;
 }
-.mobile-menu[data-open] {
-  grid-template-rows: 1fr;
+.masthead {
+  font-size: 18.2cqi;
+  letter-spacing: -0.05em;
+  line-height: 0.95;
+  /* The capital I carries side bearing; pull it to the margin. */
+  margin-left: -0.035em;
+  padding-block: 0.12em 0.2em;
+  white-space: nowrap;
 }
-@media (min-width: 48rem) {
-  .mobile-menu {
+
+.s-portrait {
+  position: relative;
+  aspect-ratio: 350 / 258;
+  overflow: hidden;
+}
+.s-portrait img {
+  object-fit: cover;
+  object-position: 50% 12%;
+}
+.s-intro {
+  padding-block: 1.5rem 2rem;
+}
+.s-teaser {
+  display: block;
+  margin-bottom: 2.5rem;
+}
+
+.excerpt {
+  background: var(--color-paper);
+  padding-block: 2.5rem 4.5rem;
+}
+.s-question {
+  margin-block: 2rem 1rem;
+}
+
+@media (max-width: 63.99rem) {
+  .s-portrait {
+    order: 1;
+  }
+  .s-intro {
+    order: 2;
+  }
+  .s-teaser {
+    order: 3;
+  }
+}
+
+/* Tablet: portrait beside the introduction. */
+@media (min-width: 40rem) and (max-width: 63.99rem) {
+  .opening {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 2rem;
+  }
+  .s-name,
+  .s-teaser {
+    grid-column: 1 / -1;
+  }
+  .s-portrait {
+    order: 2;
+    aspect-ratio: 1;
+    margin-bottom: 2rem;
+  }
+  .s-intro {
+    order: 1;
+    padding-top: 0;
+  }
+}
+
+@media (min-width: 64rem) {
+  .story {
+    --cols: minmax(0, 321fr) minmax(0, 434fr) minmax(0, 361fr);
+    --gap: calc(var(--page) * 0.029);
+    --teaser-h: 23.75rem;
+  }
+  .opening,
+  .excerpt {
+    grid-template-columns: var(--cols);
+    column-gap: var(--gap);
+  }
+  .s-name {
+    grid-column: 1 / -1;
+    border-bottom: 1px solid var(--color-ink);
+    margin-bottom: 1.5rem;
+  }
+  .s-portrait {
+    aspect-ratio: 1200 / 1490;
+  }
+  .s-portrait img {
+    object-position: 50% 0;
+  }
+  .s-teaser {
+    align-self: start;
+    min-height: var(--teaser-h);
+    margin-bottom: 4rem;
+  }
+  .excerpt {
+    grid-template-rows: 1fr auto;
+    padding-block: 2.75rem 6rem;
+  }
+  .s-text,
+  .s-links {
+    grid-column: 1 / 3;
+    max-width: 47rem;
+  }
+  .s-question {
+    grid-column: 3;
+    grid-row: 1 / 3;
+    margin-block: 0;
+  }
+  #inventory {
+    scroll-margin-top: 2.75rem;
+  }
+}
+
+/* The dark panel stays in view while the name and portrait leave, grows to the
+   foot of the window, and the question rises through it. Everything is tied to
+   scroll position, so it reverses. Skipped on short windows, with reduced
+   motion, and where scroll-driven animation isn't supported. */
+@supports (animation-timeline: scroll()) {
+  @media (min-width: 64rem) and (min-height: 700px) and (prefers-reduced-motion: no-preference) {
+    .story {
+      --pin: calc(var(--header-h) + 2.75rem);
+      --panel-h: calc(100svh - var(--pin));
+      display: grid;
+      grid-template-columns: var(--cols);
+      grid-template-rows: auto auto 1fr auto;
+      column-gap: var(--gap);
+      padding-inline: max(var(--gutter), calc((100% - 1600px) / 2 + var(--gutter)));
+      padding-bottom: 6rem;
+      animation: to-paper linear both;
+      animation-timeline: scroll(root block);
+      animation-range: calc(var(--page) * 0.2) calc(var(--page) * 0.5);
+    }
+    .opening,
+    .excerpt {
+      display: contents;
+    }
+    .s-name {
+      grid-row: 1;
+    }
+    .s-intro,
+    .s-portrait {
+      grid-row: 2;
+    }
+    .s-portrait {
+      margin-bottom: 6rem;
+      align-self: start;
+    }
+    .s-text {
+      grid-row: 3;
+    }
+    .s-links {
+      grid-row: 4;
+      padding-bottom: 2rem;
+    }
+
+    /* visibility at the end takes the covered link out of the tab order. */
+    .s-teaser {
+      grid-column: 3;
+      grid-row: 2 / 5;
+      position: sticky;
+      top: var(--pin);
+      height: var(--panel-h);
+      margin-bottom: 0;
+      animation: panel-grow linear both, teaser-inert linear both;
+      animation-timeline: scroll(root block), scroll(root block);
+      animation-range:
+        0px calc(var(--page) * 0.2),
+        calc(var(--page) * 0.2) calc(var(--page) * 0.66);
+    }
+    .s-teaser > * {
+      animation: teaser-out linear both;
+      animation-timeline: scroll(root block);
+      animation-range: calc(var(--page) * 0.2) calc(var(--page) * 0.36);
+    }
+    .s-question {
+      grid-column: 3;
+      grid-row: 3 / 5;
+      position: relative;
+      z-index: 1;
+      min-height: var(--panel-h);
+    }
+
+    .site-header[data-tone="story"] {
+      animation: to-paper linear both;
+      animation-timeline: scroll(root block);
+      animation-range: calc(var(--page) * 0.2) calc(var(--page) * 0.5);
+    }
+
+    /* The underline is drawn as its sentence arrives. */
+    .excerpt .turn > svg {
+      animation: draw linear both;
+      animation-timeline: view();
+      animation-range: entry 100% cover 38%;
+    }
+  }
+}
+
+/* The panel's focus ring sits inside it, where the clip can't hide it. */
+.s-teaser:focus-visible {
+  outline-color: var(--color-lilac);
+  outline-offset: -8px;
+}
+
+@keyframes to-paper {
+  from {
+    background-color: var(--color-lilac);
+  }
+  to {
+    background-color: var(--color-paper);
+  }
+}
+@keyframes panel-grow {
+  from {
+    clip-path: inset(0 0 calc(100% - var(--teaser-h)) 0);
+  }
+  to {
+    clip-path: inset(0 0 0% 0);
+  }
+}
+@keyframes teaser-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes teaser-inert {
+  0%,
+  99% {
+    visibility: visible;
+  }
+  100% {
+    visibility: hidden;
+  }
+}
+@keyframes draw {
+  from {
+    clip-path: inset(-100% 100% -100% 0);
+  }
+  to {
+    clip-path: inset(-100% -5% -100% 0);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Architecture diagram                                                */
+/* ------------------------------------------------------------------ */
+
+.diagram text {
+  font-family: var(--font-geist-sans), sans-serif;
+  fill: var(--color-paper);
+}
+.diagram .d-sub,
+.diagram .d-note {
+  font-family: var(--font-geist-mono), monospace;
+  fill: #b6b1c6;
+}
+.diagram .d-note {
+  fill: var(--color-lilac);
+}
+.diagram .d-node {
+  fill: #252033;
+  stroke: rgb(246 245 239 / 0.45);
+}
+.diagram .d-zone {
+  fill: none;
+  stroke: rgb(246 245 239 / 0.28);
+}
+.diagram .d-wire {
+  fill: none;
+  stroke: var(--color-lilac);
+  stroke-width: 1.75;
+}
+.diagram .d-flow {
+  fill: none;
+  stroke: var(--color-paper);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 28;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .diagram .d-flow {
+    animation: flow 2.4s linear infinite;
+  }
+  @supports (animation-timeline: view()) {
+    .diagram {
+      view-timeline: --diagram block;
+    }
+    .diagram [data-step] {
+      animation: step-in linear both;
+      animation-timeline: --diagram;
+      animation-range: entry calc(20% + var(--i) * 9%) entry calc(45% + var(--i) * 9%);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .diagram .d-flow {
     display: none;
   }
 }
-.mobile-menu > div {
-  min-height: 0;
-  overflow: hidden;
-}
-.mobile-menu [data-item] {
-  opacity: 0;
-  translate: 0 -8px;
-  transition:
-    opacity 0.25s ease,
-    translate 0.5s var(--ease-expo);
-}
-.mobile-menu[data-open] [data-item] {
-  opacity: 1;
-  translate: none;
-  transition-delay: calc(90ms + var(--i, 0) * 45ms);
-}
-
-/* ------------------------------------------------------------------ */
-/* Featured project: client screenshots stacked like cards.            */
-/* ------------------------------------------------------------------ */
-
-.shot-stack > * {
-  transition:
-    translate 0.9s var(--ease-expo),
-    rotate 0.9s var(--ease-expo);
-}
-/* Cards further back are dimmed with a shade (not opacity, which would let
-   the cards behind show through). */
-.shot-stack > :not(:last-child)::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: rgb(8 9 11 / 0.6);
-  transition: opacity 0.9s var(--ease-expo);
-}
-.shot-stack > :nth-child(2)::after {
-  background: rgb(8 9 11 / 0.35);
-}
-/* On hover the stack fans out and the back cards brighten. */
-@media (hover: hover) and (pointer: fine) {
-  .group:hover .shot-stack > :first-child {
-    translate: -5% -6%;
-    rotate: -2deg;
+@keyframes flow {
+  to {
+    stroke-dashoffset: -56.2;
   }
-  .group:hover .shot-stack > :nth-child(2) {
-    translate: -2% -3%;
-    rotate: -1deg;
-  }
-  .group:hover .shot-stack > :last-child {
-    translate: 3% 3%;
-  }
-  .group:hover .shot-stack > :not(:last-child)::after {
-    opacity: 0.45;
+}
+@keyframes step-in {
+  from {
+    opacity: 0.12;
   }
 }
 
@@ -690,16 +526,11 @@ body {
   margin: 0;
   padding: 4.5rem 1rem 1.5rem;
   border: 0;
-  background: var(--color-bg);
-  color: var(--color-fg);
   /* Horizontal swipes belong to the gallery, not the browser. */
   touch-action: pan-y;
 }
 .lightbox[open] {
   display: flex;
-}
-.lightbox::backdrop {
-  background: transparent;
 }
 @media (min-width: 40rem) {
   .lightbox {
@@ -713,13 +544,6 @@ body {
   max-width: 72rem;
   height: 100%;
   margin: 0 auto;
-  animation: lightbox-in 0.45s var(--ease-expo) both;
-}
-@keyframes lightbox-in {
-  from {
-    opacity: 0;
-    scale: 0.97;
-  }
 }
 .lightbox-btn {
   position: absolute;
@@ -728,192 +552,13 @@ body {
   place-items: center;
   width: 2.75rem;
   height: 2.75rem;
-  border-radius: 9999px;
   border: 1px solid var(--color-line-strong);
-  background: rgb(15 17 20 / 0.85);
+  background: var(--color-bg);
   color: var(--color-fg);
-  transition:
-    background-color 0.2s,
-    border-color 0.2s;
 }
 .lightbox-btn:hover {
-  border-color: var(--color-fg);
-  background: var(--color-surface-2);
-}
-
-/* ------------------------------------------------------------------ */
-/* Scroll-driven motion (progressive enhancement).                     */
-/* ------------------------------------------------------------------ */
-
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    /* Reading progress along the bottom edge of the header. */
-    .scroll-progress {
-      display: block;
-      transform-origin: left;
-      animation: grow-x linear both;
-      animation-timeline: scroll(root block);
-    }
-
-    /* The network fades as you scroll past the hero. */
-    .hero {
-      view-timeline: --hero block;
-    }
-    .hero-fade,
-    .hero-copy,
-    .hero-portrait {
-      animation-timeline: --hero;
-      animation-range: exit 0% exit 90%;
-      animation-fill-mode: both;
-      animation-timing-function: linear;
-    }
-    .hero-fade {
-      animation-name: fade-out;
-    }
-
-    /* On side-by-side layouts the whole hero recedes. Not on phones: there
-       the hero is taller than the screen, so it would fade the portrait and
-       copy while they are still being read. */
-    @media (min-width: 48rem) {
-      .hero-copy {
-        animation-name: hero-copy-out;
-      }
-      .hero-portrait {
-        animation-name: hero-portrait-out;
-      }
-    }
-
-    /* Timeline progress fills as the list passes through the viewport. */
-    .track-fill {
-      display: block;
-      transform-origin: top;
-      animation: grow-y linear both;
-      animation-timeline: view();
-      animation-range: entry 30% cover 55%;
-    }
-
-    /* Photos drift inside their frames. Frames must use overflow: clip, not
-       hidden: a hidden-overflow box is a scroll container and would capture
-       view(), freezing the drift. */
-    .parallax {
-      scale: 1.12;
-      animation: drift linear both;
-      animation-timeline: view();
-      animation-range: cover;
-    }
-
-    /* The contact backdrop slowly pulls focus as it arrives. */
-    .zoom-in-view {
-      animation: pull-back linear both;
-      animation-timeline: view();
-      animation-range: entry 0% exit 60%;
-    }
-
-    .rail::after {
-      animation: fade-out linear both;
-      animation-timeline: --rail;
-      animation-range: 85% 100%;
-    }
-
-    /* The client screenshots deal out from a neat pile as the card arrives.
-       Uses transform, so it composes with the hover fan (translate/rotate). */
-    .shot-stack > :first-child,
-    .shot-stack > :last-child {
-      animation-timeline: view();
-      animation-range: entry 10% cover 55%;
-      animation-fill-mode: both;
-      animation-timing-function: linear;
-    }
-    .shot-stack > :first-child {
-      animation-name: deal-back;
-    }
-    .shot-stack > :last-child {
-      animation-name: deal-front;
-    }
-
-    /* Phone captures drift against their desktop counterparts. */
-    .float-phone {
-      animation: float-phone linear both;
-      animation-timeline: view();
-      animation-range: cover;
-    }
-  }
-}
-
-@keyframes deal-back {
-  from {
-    transform: translate(10%, 10%);
-  }
-  to {
-    transform: none;
-  }
-}
-@keyframes deal-front {
-  from {
-    transform: translate(-10%, -10%);
-  }
-  to {
-    transform: none;
-  }
-}
-@keyframes float-phone {
-  from {
-    transform: translateY(10%);
-  }
-  to {
-    transform: translateY(-10%);
-  }
-}
-
-@keyframes grow-x {
-  from {
-    scale: 0 1;
-  }
-  to {
-    scale: 1 1;
-  }
-}
-@keyframes grow-y {
-  from {
-    scale: 1 0;
-  }
-  to {
-    scale: 1 1;
-  }
-}
-@keyframes hero-copy-out {
-  to {
-    translate: 0 -14vh;
-    opacity: 0;
-  }
-}
-@keyframes hero-portrait-out {
-  to {
-    translate: 0 -6vh;
-    scale: 0.94;
-    opacity: 0.15;
-  }
-}
-@keyframes fade-out {
-  to {
-    opacity: 0;
-  }
-}
-@keyframes drift {
-  from {
-    translate: 0 -5%;
-  }
-  to {
-    translate: 0 5%;
-  }
-}
-@keyframes pull-back {
-  from {
-    scale: 1.18;
-  }
-  to {
-    scale: 1;
-  }
+  background: var(--color-lilac);
+  color: var(--color-ink);
 }
 
 /* ------------------------------------------------------------------ */
@@ -936,16 +581,10 @@ body {
   animation: none;
 }
 
-/* Shared elements: project icon and title travel between card and case study. */
-::view-transition-group(.morph),
+/* Project titles travel between the index and the case study. */
 ::view-transition-group(.morph-text) {
-  animation-duration: 600ms;
-  animation-timing-function: var(--ease-expo);
-}
-::view-transition-image-pair(.morph),
-::view-transition-image-pair(.morph-text) {
-  animation-name: via-blur;
-  animation-duration: 600ms;
+  animation-duration: 450ms;
+  animation-timing-function: var(--ease-out-soft);
 }
 /* Scale text by its height so a re-wrapped title never stretches sideways. */
 ::view-transition-old(.morph-text),
@@ -953,60 +592,20 @@ body {
   inline-size: auto;
   block-size: 100%;
 }
-@keyframes via-blur {
-  35% {
-    filter: blur(4px);
-  }
-}
 
-/* Directional slides: forward goes deeper, back returns. */
-::view-transition-old(.nav-forward) {
-  --slide-offset: -60px;
-  animation:
-    160ms ease-in both vt-fade reverse,
-    420ms var(--ease-glide) both vt-slide reverse;
-}
-::view-transition-new(.nav-forward) {
-  --slide-offset: 60px;
-  animation:
-    240ms ease-out 160ms both vt-fade,
-    420ms var(--ease-glide) both vt-slide;
-}
+::view-transition-old(.nav-forward),
 ::view-transition-old(.nav-back) {
-  --slide-offset: 60px;
-  animation:
-    160ms ease-in both vt-fade reverse,
-    420ms var(--ease-glide) both vt-slide reverse;
+  animation: 140ms ease-in both vt-fade reverse;
 }
+::view-transition-new(.nav-forward),
 ::view-transition-new(.nav-back) {
-  --slide-offset: -60px;
-  animation:
-    240ms ease-out 160ms both vt-fade,
-    420ms var(--ease-glide) both vt-slide;
+  animation: 220ms ease-out 100ms both vt-fade;
 }
-
 @keyframes vt-fade {
   from {
     opacity: 0;
-    filter: blur(3px);
-  }
-  to {
-    opacity: 1;
-    filter: blur(0);
   }
 }
-@keyframes vt-slide {
-  from {
-    translate: var(--slide-offset);
-  }
-  to {
-    translate: 0;
-  }
-}
-
-/* ------------------------------------------------------------------ */
-/* Reduced motion: keep everything visible, drop the movement.         */
-/* ------------------------------------------------------------------ */
 
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -1015,32 +614,7 @@ body {
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
-    animation-delay: 0s !important;
-    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-    transition-delay: 0s !important;
-  }
-  .js [data-reveal] {
-    opacity: 1;
-    transform: none;
-    clip-path: none;
-  }
-  /* Kept apart from the rule above: when `translate` and `transform` share a
-     rule, the CSS optimiser folds both into one transform and drops translate. */
-  .js [data-reveal] [data-stagger] > *,
-  .js [data-reveal][data-stagger] > *,
-  .js [data-reveal] .word > span {
-    opacity: 1;
-    translate: none;
-  }
-  .js .rule[data-reveal]::after {
-    scale: 1 1;
-  }
-  .beacon::after,
-  .scan,
-  .cue-line::after {
-    display: none;
   }
   ::view-transition-old(*),
   ::view-transition-new(*),

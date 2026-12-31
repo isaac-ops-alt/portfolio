@@ -2,45 +2,44 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import Gallery from "@/components/Gallery";
-import NetworkCanvas from "@/components/NetworkCanvas";
-import { ArrowRight, ArrowUpRight, Download, GitHub, LinkedIn, Mail } from "@/components/Icons";
-import {
-  Container,
-  FeaturedProject,
-  PageTransition,
-  ProjectCard,
-  SectionHeader,
-  SplitWords,
-  Tag,
-} from "@/components/ui";
-import { notes, readingTime } from "@/data/notes";
-import { education, events, experience, featuredEvent, stack, type Role } from "@/data/profile";
-import { contactHref, mailto, site, socials as socialLinks } from "@/data/site";
-import { projects } from "@/data/work";
+import { ArrowRight, ArrowUpRight } from "@/components/Icons";
+import { ArrowLink, Label, Mark, PageTransition, ProjectTitle, Turn } from "@/components/ui";
+import WorkIndex from "@/components/WorkIndex";
+import { defaultPreview, flagship, workIndex } from "@/data/home";
+import { fieldNumber, getNote, notes, readingTime } from "@/data/notes";
+import { education, events, experience, featuredEvent, stack, toolEvidence, type Role } from "@/data/profile";
+import { mailto, site } from "@/data/site";
+import { getProject } from "@/data/work";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-const icons = { LinkedIn, GitHub, Email: Mail } as const;
-const socials = socialLinks.map((s) => ({ ...s, Icon: icons[s.label as keyof typeof icons] }));
-const external = (href: string) => (href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {});
-// Delay for a step of the hero's load sequence.
-const at = (ms: number) => ({ ["--d" as string]: `${ms}ms` });
+const inventoryNote = getNote("patching-and-inventory");
+const searchNote = getNote("security-in-search-pipelines");
+const noteCount = String(notes.length).padStart(2, "0");
 
 const person = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: site.name,
-  alternateName: "Isaac Mvodo",
+  alternateName: site.shortName,
   url: site.url,
-  image: `${site.url}/images/headshot.jpg`,
+  image: `${site.url}/images/office-portrait.jpg`,
   jobTitle: "Founder",
   worksFor: { "@type": "Organization", name: "Orvexa Labs", url: site.orvexa },
+  affiliation: { "@type": "CollegeOrUniversity", name: "Coventry University – CU London" },
   address: { "@type": "PostalAddress", addressLocality: "London", addressCountry: "GB" },
   ...(site.email && { email: `mailto:${site.email}` }),
   sameAs: [site.linkedin, site.github, site.orvexa].filter(Boolean),
-  knowsAbout: ["Cybersecurity", "Penetration testing", "Network security", "Web development", "Next.js"],
+  knowsAbout: [
+    "Cybersecurity",
+    "Security operations",
+    "Detection engineering",
+    "Penetration testing",
+    "Network security",
+    "Web development",
+  ],
 };
 
 export default function Home() {
@@ -51,403 +50,436 @@ export default function Home() {
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(person).replace(/</g, "\\u003c") }}
         />
-        <Hero />
+        <Story />
         <Work />
-        <Experience />
-        <Stack />
-        <Events />
-        <About />
         <Notes />
+        <Events />
+        <Experience />
+        <Tools />
+        <About />
         <Contact />
       </div>
     </PageTransition>
   );
 }
 
-function Hero() {
+// The opening and the first field note. In the markup they are two ordinary
+// sections; globals.css joins them on wide screens so the dark panel can carry
+// the reader from one to the other.
+function Story() {
   return (
-    <section className="hero relative flex min-h-svh items-center overflow-hidden pt-16">
-      <NetworkCanvas />
-      <div
-        aria-hidden
-        className="orb pointer-events-none absolute left-1/2 top-1/3 -mt-[180px] size-[1000px]"
-      />
-      <Container className="relative grid items-center gap-12 py-16 md:grid-cols-[1.35fr_0.65fr] md:gap-16">
-        <div className="hero-copy">
-          <p
-            style={at(100)}
-            className="intro mb-7 inline-flex items-center gap-2.5 rounded-full border border-emerald-400/25 bg-emerald-400/5 px-3.5 py-1.5 font-mono text-xs uppercase tracking-wider text-emerald-300/90 md:backdrop-blur"
-          >
-            <span className="beacon" aria-hidden>
-              <span />
-            </span>
-            <span data-scramble data-scramble-delay="300">
-              {site.availability}
-            </span>
-          </p>
-          <h1
-            style={at(200)}
-            className="intro-words font-display text-[clamp(2.4rem,6.2vw,5rem)] font-bold uppercase leading-[0.92] tracking-tight"
-          >
-            <SplitWords text={site.name} />
-          </h1>
-          <p
-            style={at(560)}
-            className="intro mt-5 font-mono text-[11px] uppercase leading-relaxed tracking-[0.18em] text-accent-soft sm:text-xs"
-          >
-            <span data-scramble data-scramble-delay="650">
-              {site.eyebrow}
-            </span>
-          </p>
-          <p
-            style={at(680)}
-            className="intro mt-7 font-display text-[1.6rem] font-medium leading-[1.18] tracking-tight sm:text-3xl"
-          >
-            {site.headline.map((line, i) => (
-              <span key={line} className={`block ${i === 1 ? "text-accent-soft" : "text-fg"}`}>
+    <div className="story">
+      <section className="opening" aria-label="Introduction" data-tone="story">
+        <div className="s-name" data-tone="story">
+          <h1 className="display masthead">{site.shortName}</h1>
+        </div>
+
+        <div className="s-intro">
+          <Label parts={["Cyber security", "Software"]} className="lg:pt-6" />
+          <p className="display mt-5 text-[2rem] leading-[1.15] sm:text-4xl sm:leading-[1.15] lg:mt-7 lg:text-[clamp(1.9rem,2.9vw,2.9rem)] lg:leading-[1.2]">
+            {site.headline.map((line) => (
+              <span key={line} className="block">
                 {line}
               </span>
             ))}
           </p>
-          <p style={at(780)} className="intro mt-5 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
-            {site.intro}
-          </p>
-
-          <div style={at(880)} className="intro mt-9 flex flex-wrap items-center gap-3">
+          <p className="mt-5 max-w-md text-lg leading-snug lg:mt-7">
+            I run{" "}
             <Link
-              href="/#work"
-              data-magnetic
-              className="group inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-transparent bg-accent px-5 py-3 font-medium text-white hover:bg-accent-soft hover:text-bg sm:flex-none sm:px-6"
+              href="/work/orvexa-labs"
+              transitionTypes={["nav-forward"]}
+              className="underline decoration-1 underline-offset-4 hover:decoration-2"
             >
-              Explore my work
-              <ArrowRight className="size-4 transition-transform duration-500 ease-expo group-hover:translate-x-1" />
-            </Link>
-            <a
-              href={contactHref}
-              {...external(contactHref)}
-              data-magnetic
-              className="group inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-line-strong px-5 py-3 font-medium hover:border-fg sm:flex-none sm:px-6"
-            >
-              Get in touch
-              <ArrowRight className="size-4 transition-transform duration-500 ease-expo group-hover:translate-x-1" />
-            </a>
-            {site.cv && (
-              <a
-                href={site.cv}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group inline-flex w-full items-center justify-center gap-2 py-2 text-sm font-medium text-muted transition-colors hover:text-fg sm:w-auto sm:px-3"
-              >
-                Download CV
-                <Download className="size-4 transition-transform duration-500 ease-expo group-hover:translate-y-0.5" />
-              </a>
-            )}
-          </div>
-
-          <div
-            style={at(980)}
-            className="intro mt-9 flex flex-col gap-4 font-mono text-xs text-muted sm:flex-row sm:items-center sm:gap-6"
-          >
-            <p>{site.location}</p>
-            <ul className="flex flex-wrap gap-x-5 gap-y-2">
-              {socials.map(({ label, href, Icon }) => (
-                <li key={label}>
-                  <a href={href} {...external(href)} className="inline-flex items-center gap-1.5 transition-colors hover:text-fg">
-                    <Icon className="size-3.5" /> {label}
-                  </a>
-                </li>
-              ))}
-              {site.orvexa && (
-                <li>
-                  <a href={site.orvexa} {...external(site.orvexa)} className="inline-flex items-center gap-1 transition-colors hover:text-fg">
-                    Orvexa Labs <ArrowUpRight className="size-3.5" />
-                  </a>
-                </li>
-              )}
-            </ul>
-          </div>
-        </div>
-
-        <div className="hero-portrait relative mx-auto w-full max-w-sm md:max-w-none">
-          <div style={at(300)} className="intro relative">
-            <div aria-hidden className="frame-glow absolute -inset-px rounded-3xl" />
-            <div className="relative overflow-hidden rounded-3xl bg-surface">
-              <div style={at(450)} className="portrait-reveal">
-                <Image
-                  src="/images/headshot.jpg"
-                  alt={`Portrait of ${site.name}`}
-                  width={1000}
-                  height={1250}
-                  sizes="(min-width: 768px) 360px, 90vw"
-                  loading="eager"
-                  fetchPriority="high"
-                  className="h-auto w-full"
-                />
-              </div>
-              <div aria-hidden style={at(450)} className="scan" />
-            </div>
-          </div>
-          <p style={at(1300)} className="intro mt-4 text-center font-mono text-xs text-muted">
-            <span data-scramble data-scramble-delay="1400">
-              Orvexa Labs · Cyber Security · London
-            </span>
+              Orvexa Labs
+            </Link>{" "}
+            and study Cyber Security at Coventry University – CU London.
           </p>
+          <div className="mt-6 flex flex-wrap gap-x-10 lg:mt-9">
+            <ArrowLink href="/#work" arrow="right">
+              See my work
+            </ArrowLink>
+            <ArrowLink href="/#contact" className="lg:!hidden">
+              Contact me
+            </ArrowLink>
+          </div>
         </div>
-      </Container>
 
-      <div aria-hidden className="hero-fade pointer-events-none absolute inset-x-0 bottom-8">
-        <div style={at(1700)} className="scroll-cue intro flex-col items-center gap-3">
-          <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-muted">Scroll</span>
-          <span className="cue-line" />
+        <div className="s-portrait">
+          <Image
+            src="/images/office-portrait.jpg"
+            alt={`Portrait of ${site.shortName}`}
+            fill
+            sizes="(min-width: 1024px) 35vw, (min-width: 640px) 46vw, 92vw"
+            loading="eager"
+            fetchPriority="high"
+          />
         </div>
-      </div>
-    </section>
-  );
-}
 
-function Work() {
-  const [featured, ...rest] = projects;
-  return (
-    <section id="work" className="py-24 md:py-32">
-      <Container>
-        <SectionHeader
-          index="01"
-          eyebrow="Selected Work"
-          title="Real products. Real labs. Explained end to end."
-          intro="Client sites shipped through Orvexa Labs, and security labs documented from reconnaissance to remediation."
-        />
-        <FeaturedProject project={featured} index={0} />
-        <div className="grid gap-5 md:grid-cols-2">
-          {rest.map((p, i) => (
-            <ProjectCard key={p.slug} project={p} index={i + 1} delay={(i % 2) * 90} />
-          ))}
+        {inventoryNote && (
+          <a href="#inventory" className="s-teaser tone-ink p-5 lg:p-7">
+            <span className="label flex items-start justify-between text-accent">
+              <span className="pt-1">
+                Field note&ensp;{fieldNumber(inventoryNote)} / {noteCount}
+              </span>
+              <ArrowUpRight className="size-7" />
+            </span>
+            <span className="display mt-5 block text-3xl leading-[1.25] lg:mt-10 lg:text-[clamp(2.2rem,3.6vw,3.5rem)]">
+              I thought it <br className="hidden lg:inline" />
+              <Turn>was admin.</Turn>
+            </span>
+            <span className="label mt-9 block lg:mt-14">Port of Douala / GLPI</span>
+            <span className="link mt-2 text-accent lg:mt-4">
+              <span>What changed?</span>
+              <ArrowRight className="size-5" />
+            </span>
+          </a>
+        )}
+      </section>
+
+      <section className="excerpt" aria-labelledby="inventory-title" data-tone="paper">
+        <div id="inventory" className="s-text" data-tone="paper">
+          <Label
+            parts={[...(inventoryNote ? [`Field note ${fieldNumber(inventoryNote)}`] : []), "Douala to London"]}
+            className="text-accent lg:pt-2"
+          />
+          <h2 id="inventory-title" className="display mt-7 text-5xl leading-[1.12] sm:text-7xl sm:leading-[1.12] lg:mt-10 lg:text-[clamp(4rem,7.8vw,7.6rem)] lg:leading-[1.08]">
+            I thought it <br />
+            <Turn>was admin.</Turn>
+          </h2>
+          <div className="mt-12 max-w-[42rem] space-y-6 text-lg leading-normal sm:text-xl lg:mt-16 xl:text-[1.4rem] xl:leading-[1.45]">
+            <p>
+              At the Port Authority of Douala, I installed GLPI on staff computers so the team could track equipment and
+              support requests.
+            </p>
+            <p>
+              Later, in an isolated Windows lab, I found a machine missing a patch from 2017. Suddenly I saw that
+              inventory differently.
+            </p>
+          </div>
         </div>
-      </Container>
-    </section>
-  );
-}
 
-function Experience() {
-  return (
-    <section id="experience" className="border-t border-line py-24 md:py-32">
-      <Container>
-        <SectionHeader index="02" eyebrow="Experience" title="From IT support to founding a company." />
-        <div className="grid gap-16 md:grid-cols-2">
-          <Timeline label="Work" items={experience} />
-          <Timeline label="Education" items={education} />
+        <div className="s-question tone-ink flex flex-col p-6 lg:p-8">
+          <div className="flex items-start justify-between text-accent">
+            <Label parts={["The question"]} />
+            <Mark className="size-9 lg:size-11" />
+          </div>
+          <p className="display mt-8 text-[2.1rem] leading-[1.2] lg:mt-12 lg:text-[clamp(2.4rem,4.5vw,4.4rem)] lg:leading-[1.14]">
+            How do you patch a machine <Turn>nobody</Turn> knows is there?
+          </p>
+          <p className="label mt-10 border-b border-line pb-6 text-accent lg:mt-auto lg:pt-10">Asset inventory</p>
         </div>
-      </Container>
-    </section>
-  );
-}
 
-function Timeline({ label, items }: { label: string; items: Role[] }) {
-  return (
-    <div>
-      <h3 data-reveal className="mb-8 font-mono text-xs uppercase tracking-[0.2em] text-muted">
-        <span data-scramble>{label}</span>
-      </h3>
-      <div className="relative">
-        <span aria-hidden className="absolute inset-y-0 left-0 w-px bg-line" />
-        <span
-          aria-hidden
-          className="track-fill absolute inset-y-0 left-0 w-px bg-gradient-to-b from-accent-soft via-accent to-accent/0"
-        />
-        <ol>
-          {items.map((item, i) => (
-            <li
-              key={item.title}
-              data-reveal
-              style={{ ["--reveal-delay" as string]: `${i * 80}ms` }}
-              className="relative pb-12 pl-8 last:pb-0"
-            >
-              <span className="node absolute -left-[4px] top-2 size-[9px] rounded-full border border-accent bg-bg" aria-hidden />
-              <p className="font-mono text-xs text-accent-soft">{item.period}</p>
-              <h4 className="mt-2 text-xl font-semibold tracking-tight">{item.title}</h4>
-              <p className="mt-1 text-muted">{item.org}</p>
-              {item.summary && <p className="mt-3 max-w-md text-sm leading-relaxed text-muted">{item.summary}</p>}
-              {item.points.length > 0 && (
-                <ul data-stagger className="mt-4 flex flex-wrap gap-2">
-                  {item.points.map((pt, j) => (
-                    <li key={pt} style={{ ["--i" as string]: j }}>
-                      <Tag>{pt}</Tag>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </li>
-          ))}
-        </ol>
-      </div>
+        <div className="s-links flex flex-wrap gap-x-14 text-lg lg:pt-8">
+          {inventoryNote && (
+            <ArrowLink href={`/notes/${inventoryNote.slug}`} className="text-accent">
+              Read the field note
+            </ArrowLink>
+          )}
+          {getProject("penetration-testing-lab") && (
+            <ArrowLink href="/work/penetration-testing-lab">See the Windows lab</ArrowLink>
+          )}
+        </div>
+      </section>
     </div>
   );
 }
 
-function Stack() {
+function Heading({ children, aside }: { children: React.ReactNode; aside?: React.ReactNode }) {
   return (
-    <section id="stack" className="border-t border-line py-24 md:py-32">
-      <Container>
-        <SectionHeader
-          index="03"
-          eyebrow="Tech Stack"
-          title="Tools I've actually used."
-          intro="No skill bars. Just the tools behind the labs, the internships and the sites above."
-        />
-        <div
-          data-spotlight
-          className="spotlight-grid grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-4"
+    <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4 border-b border-line-strong pb-8 lg:pb-11">
+      <h2 className="display text-5xl sm:text-7xl lg:text-[clamp(4.5rem,7vw,7rem)]">{children}</h2>
+      {aside}
+    </div>
+  );
+}
+
+function Work() {
+  const total = workIndex.length + (flagship ? 1 : 0);
+  const start = flagship ? 2 : 1;
+  return (
+    <section id="work" data-tone="paper" className="tone-paper pb-20 pt-12 lg:pb-28">
+      <div className="wrap">
+        <Heading
+          aside={<Label parts={[`01 — ${String(total).padStart(2, "0")}`, "Project index"]} className="text-muted" />}
         >
-          {stack.map((g, i) => (
-            <div
-              key={g.group}
-              data-reveal
-              style={{ ["--reveal-delay" as string]: `${i * 70}ms` }}
-              className="bg-surface p-6 sm:p-8"
-            >
-              <h3 className="text-lg font-semibold leading-snug">{g.group}</h3>
-              <ul data-stagger className="mt-5 flex flex-wrap gap-2">
-                {g.items.map((item, j) => (
-                  <li key={item} style={{ ["--i" as string]: j }}>
-                    <Tag>{item}</Tag>
-                  </li>
-                ))}
-              </ul>
+          Selected work
+        </Heading>
+        {flagship && <Flagship />}
+        <WorkIndex items={workIndex} initial={defaultPreview} start={start} />
+      </div>
+    </section>
+  );
+}
+
+// The lead security project. Figures come from its own incident reports.
+function Flagship() {
+  const p = flagship!;
+  const href = `/work/${p.slug}`;
+  const github = p.links?.find((l) => l.href.includes("github.com"));
+  return (
+    <article className="tone-lilac my-5 grid gap-x-12 gap-y-10 p-5 sm:p-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:p-10">
+      <div>
+        <Label parts={["01", p.category, p.status, p.period].filter(Boolean)} />
+        <h3 className="mt-6 lg:mt-10">
+          <Link href={href} transitionTypes={["nav-forward"]}>
+            <ProjectTitle slug={p.slug} className="display w-fit text-[2.6rem] text-balance sm:text-6xl lg:text-7xl">
+              {p.title}
+            </ProjectTitle>
+          </Link>
+        </h3>
+        <p className="mt-6 max-w-[40rem] text-lg leading-relaxed lg:text-xl lg:leading-relaxed">{p.summary}</p>
+        <ul aria-label="Tools and topics" className="label mt-6 flex flex-wrap gap-x-5 gap-y-1">
+          {p.tags.map((t) => (
+            <li key={t}>{t}</li>
+          ))}
+        </ul>
+        <div className="mt-7 flex flex-wrap gap-x-10 text-lg">
+          <ArrowLink href={href}>{p.cta}</ArrowLink>
+          {github && <ArrowLink href={github.href}>{github.label}</ArrowLink>}
+        </div>
+      </div>
+      {p.metrics && (
+        <dl className="grid content-end gap-x-6 gap-y-7 self-stretch border-t border-line-strong pt-7 sm:grid-cols-2 lg:grid-cols-1 lg:gap-y-0 lg:border-t-0 lg:pt-0">
+          {p.metrics.map((m) => (
+            <div key={m.label} className="flex items-baseline gap-5 lg:border-t lg:border-line lg:py-4">
+              <dd className="display order-first w-32 shrink-0 text-[2.6rem] whitespace-nowrap lg:w-40 lg:text-5xl">{m.value}</dd>
+              <dt className="leading-snug">{m.label}</dt>
             </div>
           ))}
+        </dl>
+      )}
+    </article>
+  );
+}
+
+function Notes() {
+  const f = featuredEvent;
+  const reading = f.photos.find((p) => p.src.endsWith("/reading.webp"));
+  return (
+    <section id="notes" data-tone="ink" className="tone-ink py-12 lg:py-14">
+      <div className="wrap">
+        <div className="flex flex-wrap justify-between gap-x-10 gap-y-1 border-b border-line pb-7">
+          <Label
+            parts={[...(searchNote ? [`Field note ${fieldNumber(searchNote)} of ${noteCount}`] : []), f.series]}
+            className="text-accent"
+          />
+          <Label
+            parts={[
+              <time key="d" dateTime={f.dateTime}>
+                Event: {f.date}
+              </time>,
+              "London",
+            ]}
+          />
         </div>
-      </Container>
+
+        <div className="grid gap-x-10 gap-y-12 pt-10 lg:grid-cols-[minmax(0,732fr)_minmax(0,457fr)]">
+          <div>
+            <h2 className="display text-[clamp(2.2rem,11.4vw,2.7rem)] leading-[1.1] sm:text-7xl sm:leading-[1.08] lg:text-[clamp(4rem,6.7vw,6.8rem)]">
+              I went for a talk about search.
+              <span className="mt-[0.2em] block font-normal text-accent">
+                <Turn plain>
+                  I left with a <br />
+                  security question.
+                </Turn>
+              </span>
+            </h2>
+            <p className="mt-10 max-w-[38rem] text-xl leading-snug lg:mt-14 lg:text-[1.4rem] lg:leading-snug">
+              If a search engine returns something I shouldn&apos;t see, at what point should it have stopped me?
+            </p>
+            {searchNote && (
+              <ArrowLink href={`/notes/${searchNote.slug}`} className="mt-7 text-lg text-accent">
+                Read my answer
+              </ArrowLink>
+            )}
+          </div>
+          {reading && (
+            <figure>
+              <div className="relative aspect-[457/597] overflow-hidden">
+                <Image
+                  src={reading.src}
+                  alt={reading.alt}
+                  fill
+                  sizes="(min-width: 1024px) 37vw, 92vw"
+                  className="object-cover object-[50%_60%]"
+                />
+              </div>
+              <figcaption>
+                <Label parts={["Further reading", "Natural Language and Search"]} className="mt-5 text-accent" />
+              </figcaption>
+            </figure>
+          )}
+        </div>
+
+        <h3 className="mt-16 text-lg font-semibold lg:mt-20">All field notes</h3>
+        <ul className="mt-5 border-b border-line">
+          {notes.map((n) => (
+            <li key={n.slug} className="border-t border-line">
+              <Link
+                href={`/notes/${n.slug}`}
+                transitionTypes={["nav-forward"]}
+                className="group grid gap-x-8 gap-y-2 py-6 lg:grid-cols-[12rem_1fr_auto] lg:items-baseline"
+              >
+                <span className="label text-muted">
+                  <time dateTime={n.dateTime}>{n.date}</time>
+                </span>
+                <span className="font-display text-xl font-bold leading-snug tracking-tight group-hover:text-accent sm:text-2xl">
+                  {n.title}
+                </span>
+                <span className="label flex items-center gap-3 text-muted">
+                  {readingTime(n)} <ArrowUpRight className="size-5 text-accent" />
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
   );
 }
 
 function Events() {
   const f = featuredEvent;
-  const answer = notes.find((n) => n.slug === "security-in-search-pipelines");
   return (
-    <section id="events" className="border-t border-line py-24 md:py-32">
-      <Container>
-        <SectionHeader
-          index="04"
-          eyebrow="Industry"
-          title="Exploring the industry."
-          intro="I put myself in rooms where I can learn from people building the future of security, data and AI."
-        />
-
-        <article
-          data-reveal
-          aria-labelledby="featured-event"
-          className="grid gap-8 rounded-3xl border border-line bg-surface p-3 sm:p-5 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12 lg:p-6"
-        >
-          <Gallery
-            photos={f.photos}
-            label={f.name}
-            tiles={[
-              { index: 0, className: "col-span-2", pos: "50% 90%", sizes: "(min-width: 1024px) 400px, 62vw" },
-              { index: 1, className: "row-span-2", pos: "42% 50%", sizes: "(min-width: 1024px) 200px, 31vw" },
-              { index: 2, pos: "50% 90%", sizes: "(min-width: 1024px) 200px, 31vw" },
-              { index: 3, pos: "50% 85%", sizes: "(min-width: 1024px) 200px, 31vw" },
-            ]}
-          />
-          <div className="px-2 pb-3 sm:px-1 lg:py-3 lg:pr-4">
-            <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs uppercase tracking-wider">
-              <span className="inline-flex items-center gap-2 text-accent-soft">
-                <span aria-hidden className="size-1.5 rounded-full bg-accent-soft" />
-                Latest
-              </span>
-              <span aria-hidden className="text-muted">
-                ·
-              </span>
-              <time dateTime={f.dateTime} className="text-muted">
-                {f.date}
-              </time>
-            </p>
-            <p className="mt-5 font-mono text-xs uppercase tracking-[0.2em] text-muted">{f.series}</p>
-            <h3 id="featured-event" className="mt-1.5 font-display text-2xl font-semibold tracking-tight sm:text-3xl">
-              {f.name}
-            </h3>
-            <p className="mt-1.5 text-sm text-muted">{f.supporters}</p>
-            <p className="mt-5 leading-relaxed text-fg/85">{f.summary}</p>
-
-            <ul aria-label="Talks" className="mt-6 divide-y divide-line border-y border-line">
+    <section id="events" data-tone="paper" className="tone-paper py-16 lg:py-24">
+      <div className="wrap">
+        <div className="grid gap-x-10 gap-y-10 lg:grid-cols-2">
+          <div>
+            <Label
+              parts={[
+                <time key="d" dateTime={f.dateTime}>
+                  {f.date}
+                </time>,
+                f.series,
+              ]}
+              className="text-accent"
+            />
+            <h2 className="display mt-5 text-4xl text-balance sm:text-6xl">{f.name}</h2>
+            <p className="mt-3 text-muted">{f.supporters}</p>
+            <p className="mt-6 max-w-[38rem] text-lg leading-relaxed">{f.summary}</p>
+            <ul aria-label="Talks" className="mt-7 max-w-[38rem] border-b border-line">
               {f.talks.map((t) => (
-                <li key={t.title} className="py-4">
-                  <p className="font-medium leading-snug">“{t.title}”</p>
-                  <p className="mt-1 font-mono text-xs text-muted">
-                    {t.speaker} · {t.org}
+                <li key={t.title} className="border-t border-line py-4">
+                  <p className="font-semibold leading-snug">“{t.title}”</p>
+                  <p className="mt-1 text-muted">
+                    {t.speaker}, {t.org}
                   </p>
                 </li>
               ))}
             </ul>
-
-            <ul aria-label="Topics" data-stagger className="mt-6 flex flex-wrap gap-2">
-              {f.topics.map((t, i) => (
-                <li key={t} style={{ ["--i" as string]: i }}>
-                  <Tag>{t}</Tag>
-                </li>
-              ))}
-            </ul>
-
-            <figure className="mt-7 rounded-2xl border border-accent/25 bg-accent/[0.06] p-5">
-              <figcaption className="font-mono text-[11px] uppercase tracking-[0.2em] text-accent-soft">
-                My question in the Q&amp;A
-              </figcaption>
-              <blockquote className="mt-3 font-display text-lg font-medium leading-snug">“{f.question}”</blockquote>
-              {answer && (
-                <Link
-                  href={`/notes/${answer.slug}`}
-                  transitionTypes={["nav-forward"]}
-                  className="group mt-4 inline-flex items-center gap-2 text-sm font-medium text-accent-soft transition-colors hover:text-fg"
-                >
-                  My own answer, in Notes
-                  <ArrowRight className="size-4 transition-transform duration-500 ease-expo group-hover:translate-x-1" />
-                </Link>
-              )}
+            <figure className="mt-8 max-w-[38rem]">
+              <figcaption className="text-muted">What I asked in the Q&amp;A</figcaption>
+              <blockquote className="mt-2 font-display text-2xl font-bold leading-snug tracking-tight">“{f.question}”</blockquote>
             </figure>
-
-            <p className="mt-6 text-sm leading-relaxed text-muted">{f.conversations}</p>
+            <p className="mt-6 max-w-[38rem] leading-relaxed text-muted">{f.conversations}</p>
           </div>
-        </article>
+          <Gallery
+            photos={f.photos}
+            label={f.name}
+            tiles={[
+              { index: 0, className: "col-span-2", pos: "50% 90%", sizes: "(min-width: 1024px) 32vw, 62vw" },
+              { index: 1, className: "row-span-2", pos: "42% 50%", sizes: "(min-width: 1024px) 16vw, 31vw" },
+              { index: 2, pos: "50% 90%", sizes: "(min-width: 1024px) 16vw, 31vw" },
+              { index: 3, pos: "50% 85%", sizes: "(min-width: 1024px) 16vw, 31vw" },
+            ]}
+          />
+        </div>
 
-        <h3 data-reveal className="mb-6 mt-16 font-mono text-xs uppercase tracking-[0.2em] text-muted">
-          Previously
-        </h3>
-      </Container>
-      <div className="rail mx-auto max-w-6xl">
-        <ul className="no-scrollbar flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-4 sm:px-6" aria-label="Earlier events">
-          {events.map((e, i) => (
-            <li
-              key={e.name}
-              data-reveal
-              style={{ ["--reveal-delay" as string]: `${i * 80}ms` }}
-              className="group w-[80%] shrink-0 snap-start overflow-hidden rounded-2xl border border-line bg-surface transition-colors duration-500 hover:border-line-strong sm:w-[340px]"
-            >
-              <div className="relative aspect-[4/3] overflow-hidden bg-surface-2">
-                {e.image ? (
+        <h3 className="mt-16 border-t border-line-strong pt-5 text-lg font-semibold lg:mt-20">Earlier events</h3>
+        <ul className="mt-6 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+          {events.map((e) => (
+            <li key={e.name}>
+              <div className="relative aspect-square overflow-hidden bg-lilac">
+                {/* The Agentic AI London photo closes the page, so it isn't repeated here. */}
+                {e.image && e.image !== contactPhoto ? (
                   <Image
                     src={e.image}
-                    alt={`${site.name} at ${e.name}`}
+                    alt={`${site.shortName} at ${e.name}`}
                     fill
-                    sizes="340px"
+                    sizes="(min-width: 1024px) 23vw, (min-width: 640px) 46vw, 92vw"
                     style={{ objectPosition: e.pos ?? "50% 50%" }}
-                    className="object-cover transition-transform duration-1000 ease-expo group-hover:scale-[1.05]"
+                    className="object-cover"
                   />
                 ) : (
-                  <div className="absolute inset-0 flex items-end bg-[radial-gradient(circle_at_30%_20%,rgb(124_92_255/0.35),transparent_60%)] p-6">
-                    <p className="whitespace-pre-line font-mono text-sm leading-relaxed text-fg/80">
-                      {e.topics.split(" · ").join("\n")}
-                    </p>
-                  </div>
+                  <p className="display absolute inset-0 flex flex-col justify-end p-5 text-3xl leading-[1.1]">
+                    {e.topics.split(" · ").map((t) => (
+                      <span key={t}>{t}</span>
+                    ))}
+                  </p>
                 )}
               </div>
-              <div className="p-6">
-                <p className="font-mono text-xs text-accent-soft">{e.topics}</p>
-                <h4 className="mt-2 text-lg font-semibold tracking-tight">{e.name}</h4>
-                {e.host && <p className="text-sm text-muted">{e.host}</p>}
-                <p className="mt-4 text-sm leading-relaxed text-muted">{e.takeaway}</p>
-              </div>
+              <h4 className="mt-4 font-display text-xl font-bold tracking-tight">{e.name}</h4>
+              {e.host && <p className="text-muted">{e.host}</p>}
+              <p className="mt-2 leading-relaxed">{e.takeaway}</p>
             </li>
           ))}
         </ul>
+      </div>
+    </section>
+  );
+}
+
+function Experience() {
+  return (
+    <section id="experience" data-tone="paper" className="tone-paper pt-12">
+      <div className="wrap">
+        <Heading>Experience</Heading>
+        <Roles label="Work" items={experience} />
+        <Roles label="Education" items={education} />
+      </div>
+    </section>
+  );
+}
+
+function Roles({ label, items }: { label: string; items: Role[] }) {
+  return (
+    <div className="grid gap-x-10 border-b border-line-strong lg:grid-cols-[minmax(0,321fr)_minmax(0,832fr)]">
+      <h3 className="pt-6 text-lg font-semibold">{label}</h3>
+      <ol>
+        {items.map((r, i) => (
+          <li key={r.title} className={`grid gap-x-10 gap-y-2 py-6 sm:grid-cols-[1fr_12rem] ${i ? "border-t border-line" : ""}`}>
+            <div>
+              <h4 className="font-display text-2xl font-bold leading-tight tracking-tight">{r.title}</h4>
+              <p className="mt-1 text-lg">{r.org}</p>
+              {r.summary && <p className="mt-3 max-w-[38rem] leading-relaxed text-muted">{r.summary}</p>}
+            </div>
+            <p className="label row-start-1 text-accent sm:col-start-2 sm:pt-1.5 sm:text-right">{r.period}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+function Tools() {
+  const shown = new Set(toolEvidence.flatMap((t) => t.tools));
+  return (
+    <section id="stack" data-tone="paper" className="tone-paper pb-20 pt-16 lg:pb-28 lg:pt-24">
+      <div className="wrap">
+        <h2 className="display max-w-[18ch] text-4xl text-balance sm:text-6xl">Tools, and where I used them.</h2>
+        <ul className="mt-10 border-b border-line-strong lg:mt-14">
+          {toolEvidence.map((t) => (
+            <li
+              key={t.tools.join()}
+              className="grid gap-x-10 gap-y-1 border-t border-line py-5 lg:grid-cols-[minmax(0,321fr)_minmax(0,434fr)_minmax(0,361fr)] lg:items-baseline"
+            >
+              <h3 className="font-display text-xl font-bold leading-snug tracking-tight">{t.tools.join(", ")}</h3>
+              <p className="text-lg leading-snug">{t.used}</p>
+              <ArrowLink href={t.href} className="justify-self-start text-accent lg:!py-0">
+                {t.source}
+              </ArrowLink>
+            </li>
+          ))}
+        </ul>
+        <h3 className="mt-12 text-lg font-semibold">Also in my toolkit</h3>
+        <dl className="mt-4 grid gap-x-10 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
+          {stack.map((g) => (
+            <div key={g.group}>
+              <dt className="font-semibold text-muted">{g.group}</dt>
+              <dd className="mt-1 leading-relaxed">{g.items.filter((i) => !shown.has(i)).join(", ")}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
     </section>
   );
@@ -455,233 +487,75 @@ function Events() {
 
 function About() {
   return (
-    <section id="about" className="border-t border-line py-24 md:py-32">
-      <Container>
-        <div className="grid items-center gap-12 md:grid-cols-2 md:gap-16">
-          <div data-reveal="clip" className="overflow-clip rounded-3xl border border-line">
-            <Image
-              src="/images/office-portrait.jpg"
-              alt={`${site.name} in a modern tech office`}
-              width={1200}
-              height={1490}
-              sizes="(min-width: 768px) 540px, 100vw"
-              className="parallax h-auto w-full"
-            />
-          </div>
-          <div>
-            <p data-reveal className="mb-4 font-mono text-xs uppercase tracking-[0.2em] text-muted">
-              <span className="text-accent">05</span> / <span data-scramble>About</span>
+    <section id="about" data-tone="paper" className="tone-paper pb-20 lg:pb-28">
+      <div className="wrap">
+        <div className="grid gap-x-10 gap-y-8 border-t border-line-strong pt-12 lg:grid-cols-2 lg:pt-16">
+          <h2 className="display text-5xl text-balance sm:text-7xl">More than the terminal.</h2>
+          <div className="max-w-[40rem] space-y-5 text-lg leading-relaxed lg:text-xl lg:leading-relaxed">
+            <p>
+              I&apos;m {site.name}, a founder and a cyber security student, and I don&apos;t treat those as separate
+              tracks. At Orvexa Labs I turn a client&apos;s brief into a working website: scoping it, designing it,
+              building it and putting it live. In my degree and my own labs, I take systems apart to see how they fail.
             </p>
-            <h2 data-reveal className="font-display text-4xl font-semibold tracking-tight sm:text-5xl">
-              <SplitWords text="More than the terminal." />
-            </h2>
-            <div data-reveal className="mt-6 space-y-5 text-lg leading-relaxed text-muted">
-              <p>
-                I&apos;m a founder and a cyber security student, and I don&apos;t treat those as separate tracks. At
-                Orvexa Labs I turn a client&apos;s brief into a working website — scoping it, designing it, building it
-                and putting it live. In my degree and my own labs, I take systems apart to see how they fail.
-              </p>
-              <p>
-                Each side sharpens the other. Building shows me how software is really put together; security teaches
-                me to ask what happens when someone uses it in a way nobody intended. Lately that question has followed
-                me into AI and search infrastructure — which is how I ended up at a London meetup asking where a search
-                pipeline&apos;s attack surface is.
-              </p>
-              <p>
-                Away from the screen I train, read, and keep putting myself in rooms where I&apos;m not the most
-                experienced person there. It&apos;s the fastest way I know to get better.
-              </p>
-            </div>
-            <ul data-reveal data-stagger className="mt-8 flex flex-wrap gap-2">
-              {["Building products", "Cyber security", "AI & infrastructure", "Fitness", "Personal growth"].map((t, i) => (
-                <li
-                  key={t}
-                  style={{ ["--i" as string]: i }}
-                  className="cursor-default rounded-full border border-line px-4 py-1.5 font-mono text-xs uppercase tracking-wider text-muted transition-colors duration-200 hover:border-accent/60 hover:bg-accent/10 hover:text-accent-soft"
-                >
-                  {t}
-                </li>
-              ))}
-            </ul>
+            <p>
+              Building shows me how software is really put together. Security teaches me to ask what happens when someone
+              uses it in a way nobody intended. Lately that question has followed me into AI and search infrastructure,
+              which is how I ended up at a London meetup asking where a search pipeline&apos;s attack surface is.
+            </p>
+            <p>
+              Away from the screen I train, read, and keep putting myself in rooms where I&apos;m not the most experienced
+              person there. It&apos;s the fastest way I know to get better.
+            </p>
           </div>
         </div>
-
-        <figure data-reveal="clip" className="mt-16 overflow-clip rounded-3xl border border-line md:mt-24">
-          <div className="overflow-clip">
-            <Image
-              src="/images/soc-desk.jpg"
-              alt={`${site.name} working at a desk in front of security dashboards`}
-              width={2000}
-              height={1116}
-              sizes="(min-width: 1152px) 1104px, 100vw"
-              className="parallax h-auto w-full"
-            />
-          </div>
-          <figcaption className="border-t border-line bg-surface px-6 py-4 font-mono text-xs text-muted">
-            Working towards a career in cloud security.
-          </figcaption>
-        </figure>
-      </Container>
+      </div>
     </section>
   );
 }
 
-function Notes() {
-  return (
-    <section id="notes" className="border-t border-line py-24 md:py-32">
-      <Container>
-        <SectionHeader
-          index="06"
-          eyebrow="Notes"
-          title="Engineering notes."
-          intro="Short write-ups on what I build, what I break and what I learn along the way."
-        />
-        <ul className="border-t border-line">
-          {notes.map((n, i) => (
-            <li key={n.slug} data-reveal style={{ ["--reveal-delay" as string]: `${i * 70}ms` }} className="rule">
-              <Link
-                href={`/notes/${n.slug}`}
-                transitionTypes={["nav-forward"]}
-                className="group grid gap-3 py-7 sm:grid-cols-[9.5rem_1fr_auto] sm:items-baseline sm:gap-8"
-              >
-                <time dateTime={n.dateTime} className="font-mono text-xs text-muted">
-                  {n.date}
-                </time>
-                <div>
-                  <h3 className="text-lg font-medium leading-snug transition-colors duration-300 group-hover:text-accent-soft sm:text-xl">
-                    {n.title}
-                  </h3>
-                  <p className="mt-2 max-w-2xl leading-relaxed text-muted">{n.summary}</p>
-                </div>
-                <span className="inline-flex items-center gap-2 font-mono text-xs text-muted">
-                  {readingTime(n)}
-                  <ArrowRight className="size-4 transition-transform duration-500 ease-expo group-hover:translate-x-1" />
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </Container>
-    </section>
-  );
-}
+const contactPhoto = "/images/agentic.jpg";
 
+// Each falls back to LinkedIn if there is no email address, and disappears if
+// there is neither (see `mailto`).
 const contactOptions = [
-  {
-    title: "Cybersecurity internships & early-career roles",
-    body: "Internships, placements and early-career roles in security.",
-    label: "Email me",
-    href: mailto("Cybersecurity opportunity"),
-  },
-  {
-    title: "Technical collaborations",
-    body: "Labs, write-ups, or building something together.",
-    label: "Start a conversation",
-    href: mailto("Technical collaboration"),
-  },
-  {
-    title: "Software & AI projects",
-    body: "Websites, digital products and automation for your business — through Orvexa Labs.",
-    label: "Visit Orvexa Labs",
-    href: site.orvexa,
-  },
-  {
-    title: "Networking & speaking",
-    body: "Meetups, panels and conversations about security, search and AI.",
-    label: "Say hello",
-    href: mailto("Networking"),
-  },
-];
+  { label: "Email me about an internship", href: mailto("Cybersecurity opportunity") },
+  { label: "Propose a collaboration", href: mailto("Technical collaboration") },
+  { label: "Just say hello", href: mailto("Networking") },
+].filter((o) => o.href);
 
 function Contact() {
   return (
-    <section id="contact" className="relative isolate overflow-clip border-t border-line py-32 md:py-44">
-      <Image
-        src="/images/datacenter.jpg"
-        alt=""
-        fill
-        sizes="100vw"
-        className="zoom-in-view -z-20 object-cover object-[50%_30%] opacity-35"
-      />
-      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-bg via-bg/85 to-bg/60" />
-      <Container>
-        <p data-reveal className="mb-6 font-mono text-xs uppercase tracking-[0.2em] text-muted">
-          <span className="text-accent">07</span> / <span data-scramble>Contact</span>
-        </p>
-        <h2
-          data-reveal
-          className="max-w-4xl font-display text-[clamp(2.5rem,7vw,5.5rem)] font-bold leading-[0.95] tracking-tight text-balance"
-        >
-          <SplitWords text="Let's build something meaningful." />
-        </h2>
-        <p data-reveal className="mt-8 max-w-xl text-lg leading-relaxed text-fg/80">
-          I&apos;m open to the conversations below. Email is the fastest way to reach me.
-        </p>
-
-        <ul data-reveal data-stagger className="mt-12 grid gap-3 sm:grid-cols-2">
-          {contactOptions.map((o, i) => (
-            <li key={o.title} style={{ ["--i" as string]: i }}>
-              <a
-                href={o.href}
-                {...external(o.href)}
-                data-spotlight
-                className="spotlight-card group flex h-full flex-col rounded-2xl border border-line bg-bg/60 p-6 transition-colors duration-300 hover:border-line-strong"
-              >
-                <span className="text-lg font-semibold leading-snug">{o.title}</span>
-                <span className="mt-2 flex-1 text-sm leading-relaxed text-muted">{o.body}</span>
-                <span className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-accent-soft transition-colors group-hover:text-fg">
-                  {o.label}
-                  {o.href.startsWith("http") ? (
-                    <ArrowUpRight className="size-4 transition-transform duration-500 ease-expo group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                  ) : (
-                    <ArrowRight className="size-4 transition-transform duration-500 ease-expo group-hover:translate-x-1" />
-                  )}
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
-
-        <div data-reveal className="mt-10 flex flex-wrap gap-3">
-          <a
-            href={contactHref}
-            {...external(contactHref)}
-            data-magnetic
-            className="group inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-transparent bg-fg px-5 py-3.5 font-medium text-bg hover:bg-accent-soft sm:flex-none sm:px-7"
-          >
-            {site.email || "Get in touch"}
-            <ArrowRight className="size-4 transition-transform duration-500 ease-expo group-hover:translate-x-1" />
-          </a>
-          {site.cv && (
-            <a
-              href={site.cv}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-magnetic
-              className="group inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-line-strong bg-bg/60 px-5 py-3.5 font-medium hover:border-fg sm:flex-none sm:px-7 md:bg-bg/40 md:backdrop-blur"
-            >
-              Download CV
-              <Download className="size-4 transition-transform duration-500 ease-expo group-hover:translate-y-0.5" />
-            </a>
-          )}
+    <section id="contact" data-tone="lilac" className="tone-lilac pb-14 pt-12 lg:pt-10">
+      <div className="wrap grid gap-x-10 gap-y-12 lg:grid-cols-[minmax(0,725fr)_minmax(0,464fr)]">
+        <div>
+          <h2 className="display text-[clamp(4rem,11.4vw,11.5rem)] whitespace-nowrap">Let&apos;s talk.</h2>
+          <p className="mt-8 max-w-[34rem] text-xl leading-snug lg:mt-14 lg:text-2xl lg:leading-snug">
+            I&apos;m based in {site.location.split(",")[0]} and open to cyber security internships and technical
+            collaborations.
+          </p>
+          <ul className="mt-8 space-y-2 text-xl lg:mt-14">
+            {contactOptions.map((o) => (
+              <li key={o.label}>
+                <ArrowLink href={o.href}>{o.label}</ArrowLink>
+              </li>
+            ))}
+          </ul>
         </div>
-        <ul data-reveal className="mt-12 flex flex-wrap gap-6 font-mono text-sm text-muted">
-          {socials.map(({ label, href, Icon }) => (
-            <li key={label}>
-              <a href={href} {...external(href)} className="inline-flex items-center gap-2 transition-colors hover:text-fg">
-                <Icon /> {label}
-              </a>
-            </li>
-          ))}
-          {site.orvexa && (
-            <li>
-              <a href={site.orvexa} {...external(site.orvexa)} className="inline-flex items-center gap-2 transition-colors hover:text-fg">
-                Orvexa Labs <ArrowUpRight />
-              </a>
-            </li>
-          )}
-        </ul>
-      </Container>
+        <figure>
+          <div className="relative aspect-[464/509] overflow-hidden">
+            <Image
+              src={contactPhoto}
+              alt={`${site.shortName} standing beside an event banner at Agentic AI London`}
+              fill
+              sizes="(min-width: 1024px) 37vw, 92vw"
+              className="object-cover object-[50%_30%]"
+            />
+          </div>
+          <figcaption>
+            <Label parts={["Agentic AI London", "Vorboss"]} className="mt-4" />
+          </figcaption>
+        </figure>
+      </div>
     </section>
   );
 }

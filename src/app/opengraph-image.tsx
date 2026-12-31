@@ -4,16 +4,14 @@ import { ImageResponse } from "next/og";
 import { site } from "@/data/site";
 
 // The social card shown when the site is shared. Generated once at build time.
-export const alt = `${site.name} — ${site.eyebrow}`;
+export const alt = `${site.shortName}. ${site.headline.join(" ")}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-const portrait = await readFile(join(process.cwd(), "public/images/headshot.jpg"), "base64");
+const portrait = await readFile(join(process.cwd(), "public/images/office-portrait.jpg"), "base64");
 
-const name = site.name.toUpperCase();
-const kicker = site.eyebrow.toUpperCase();
-const headline = `${site.headline[0]} ${site.headline[1]}`;
-const footer = "isaacmvodo.com · London";
+const name = site.shortName;
+const footer = `${site.name} / isaacmvodo.com`;
 
 // Satori needs TTF/OTF, so ask Google Fonts for just the glyphs used here.
 // If that fails the card still renders, in the default font.
@@ -31,7 +29,7 @@ async function loadFont(weight: number, text: string) {
 }
 
 export default async function Image() {
-  const [bold, medium] = await Promise.all([loadFont(700, name), loadFont(500, kicker + headline + footer)]);
+  const [bold, medium] = await Promise.all([loadFont(700, name + site.headline.join("")), loadFont(500, footer)]);
   const fonts = [
     ...(bold ? [{ name: "Space Grotesk", data: bold, weight: 700 as const, style: "normal" as const }] : []),
     ...(medium ? [{ name: "Space Grotesk", data: medium, weight: 500 as const, style: "normal" as const }] : []),
@@ -44,53 +42,30 @@ export default async function Image() {
           width: "100%",
           height: "100%",
           display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          padding: "64px 72px",
-          background: "#08090b",
-          backgroundImage:
-            "radial-gradient(circle at 18% 12%, rgba(124,92,255,0.28), transparent 52%), radial-gradient(circle at 92% 96%, rgba(124,92,255,0.16), transparent 45%)",
-          color: "#f4f4f5",
+          flexDirection: "column",
+          padding: "28px 44px 0",
+          background: "#c1b4fa",
+          color: "#171421",
           fontFamily: fonts.length ? "Space Grotesk" : undefined,
         }}
       >
-        <div style={{ display: "flex", flexDirection: "column", width: 640 }}>
-          <div style={{ display: "flex", fontSize: 16, fontWeight: 500, letterSpacing: 2, color: "#a99bff", whiteSpace: "nowrap" }}>
-            {kicker}
+        <div style={{ display: "flex", fontSize: 190, fontWeight: 700, lineHeight: 1, letterSpacing: -9, whiteSpace: "nowrap" }}>{name}</div>
+        <div style={{ display: "flex", height: 2, background: "#171421", marginTop: 26 }} />
+        <div style={{ display: "flex", justifyContent: "space-between", marginTop: 26, flex: 1 }}>
+          <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", paddingBottom: 40 }}>
+            <div style={{ display: "flex", flexDirection: "column", fontSize: 52, fontWeight: 700, lineHeight: 1.2, letterSpacing: -2 }}>
+              {site.headline.map((line) => (
+                <div key={line} style={{ display: "flex" }}>
+                  {line}
+                </div>
+              ))}
+            </div>
+            <div style={{ display: "flex", fontSize: 24, fontWeight: 500 }}>{footer}</div>
           </div>
-          <div
-            style={{
-              display: "flex",
-              marginTop: 28,
-              fontSize: 78,
-              fontWeight: 700,
-              lineHeight: 0.95,
-              letterSpacing: -2,
-            }}
-          >
-            {name}
+          <div style={{ display: "flex", width: 380, height: 360, overflow: "hidden" }}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- Satori renders plain <img>. */}
+            <img src={`data:image/jpeg;base64,${portrait}`} width={380} height={472} alt="" />
           </div>
-          <div style={{ display: "flex", marginTop: 30, fontSize: 32, fontWeight: 500, lineHeight: 1.25 }}>
-            {headline}
-          </div>
-          <div style={{ display: "flex", alignItems: "center", marginTop: 44, fontSize: 22, fontWeight: 500, color: "#8a8f98" }}>
-            <div style={{ width: 10, height: 10, borderRadius: 10, background: "#34d399", marginRight: 14 }} />
-            {footer}
-          </div>
-        </div>
-        <div
-          style={{
-            display: "flex",
-            width: 340,
-            height: 425,
-            borderRadius: 28,
-            border: "2px solid rgba(169,155,255,0.6)",
-            overflow: "hidden",
-            boxShadow: "0 30px 80px rgba(0,0,0,0.6)",
-          }}
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element -- Satori renders plain <img>. */}
-          <img src={`data:image/jpeg;base64,${portrait}`} width={340} height={425} alt="" style={{ objectFit: "cover" }} />
         </div>
       </div>
     ),

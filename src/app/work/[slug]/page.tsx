@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowUpRight } from "@/components/Icons";
+import Chapters from "@/components/Chapters";
+import { ArrowLeft } from "@/components/Icons";
 import NextProject from "@/components/NextProject";
-import { Container, PageTransition, ProjectBadge, ProjectTitle, StatusBadge, Tag } from "@/components/ui";
-import { getProject, projects, type ClientProject } from "@/data/work";
+import SocDiagram from "@/components/SocDiagram";
+import { ArrowLink, Label, PageTransition, ProjectTitle } from "@/components/ui";
+import { getProject, projects, type ClientProject, type Project } from "@/data/work";
 
 export const dynamicParams = false;
 
@@ -17,25 +19,25 @@ export async function generateMetadata(props: PageProps<"/work/[slug]">): Promis
   const { slug } = await props.params;
   const project = getProject(slug);
   if (!project) return {};
+  const title = project.seo?.title ?? project.title;
+  const description = project.seo?.description ?? project.summary;
   return {
-    title: project.title,
-    description: project.summary,
+    // A custom title is complete as written; others get the site name appended.
+    title: project.seo ? { absolute: title } : title,
+    description,
     alternates: { canonical: `/work/${project.slug}` },
     // A page-level openGraph replaces the layout's, so the shared card is named again.
     openGraph: {
       type: "article",
       url: `/work/${project.slug}`,
-      title: project.title,
-      description: project.summary,
+      title,
+      description,
       images: ["/opengraph-image"],
     },
   };
 }
 
-const isExternal = (href: string) => href.startsWith("http");
-
-// Delay for a step of the header's load sequence.
-const at = (ms: number) => ({ ["--d" as string]: `${ms}ms` });
+const diagrams = { "soc-lab": SocDiagram };
 
 export default async function CaseStudy(props: PageProps<"/work/[slug]">) {
   const { slug } = await props.params;
@@ -44,197 +46,203 @@ export default async function CaseStudy(props: PageProps<"/work/[slug]">) {
 
   const i = projects.indexOf(project);
   const next = projects[(i + 1) % projects.length];
+  const Diagram = project.diagram && diagrams[project.diagram];
+  const { opening } = project;
 
   return (
     <PageTransition>
-      <article className="pb-24 pt-32 md:pt-40">
-        <Container className="max-w-4xl">
-          <Link
-            href="/#work"
-            transitionTypes={["nav-back"]}
-            style={at(0)}
-            className="intro group inline-flex items-center gap-2 font-mono text-sm text-muted transition-colors hover:text-fg"
-          >
-            <ArrowLeft className="size-4 transition-transform duration-500 ease-expo group-hover:-translate-x-1" /> All
-            work
-          </Link>
-
-          {/* The badge and title are shared elements that arrive from the card. */}
-          <header className="mt-10 border-b border-line pb-12">
-            <div className="flex flex-wrap items-center gap-4">
-              <ProjectBadge slug={project.slug} />
-              <p style={at(150)} className="intro font-mono text-xs uppercase tracking-[0.2em] text-accent-soft">
-                <span data-scramble data-scramble-delay="250">
-                  {project.category}
-                </span>
-              </p>
-              {project.status && (
-                <span style={at(200)} className="intro">
-                  <StatusBadge>{project.status}</StatusBadge>
-                </span>
-              )}
-            </div>
-            <h1 className="mt-6">
+      <article>
+        <header data-tone="lilac" className="tone-lilac">
+          <div className="wrap pb-14 pt-6 lg:pb-20 lg:pt-10">
+            <Link href="/#work" transitionTypes={["nav-back"]} className="link">
+              <ArrowLeft className="size-5" />
+              <span>All work</span>
+            </Link>
+            <h1 className="mt-8 lg:mt-12">
               <ProjectTitle
                 slug={project.slug}
-                className="font-display text-4xl font-bold tracking-tight text-balance sm:text-6xl"
+                className="display max-w-[16ch] text-[clamp(2.6rem,8.4vw,7.5rem)] leading-[0.95] text-balance"
               >
                 {project.title}
               </ProjectTitle>
             </h1>
-            <p style={at(250)} className="intro mt-6 text-lg leading-relaxed text-muted sm:text-xl">
-              {project.summary}
-            </p>
-            <div style={at(350)} className="intro mt-8 flex flex-wrap gap-2">
-              {project.tags.map((t) => (
-                <Tag key={t}>{t}</Tag>
-              ))}
-            </div>
-          </header>
-
-          {project.cover && (
-            <figure
-              data-reveal="clip"
-              className="mt-12 overflow-clip rounded-2xl border border-line-strong bg-surface shadow-2xl shadow-black/40 [--clip-r:1rem]"
-            >
-              <Image
-                src={project.cover.src}
-                alt={project.cover.alt}
-                width={project.cover.width}
-                height={project.cover.height}
-                sizes="(min-width: 896px) 848px, 100vw"
-                className="h-auto w-full"
-              />
-              <figcaption className="border-t border-line px-5 py-3 font-mono text-xs text-muted">
-                {project.cover.caption}
-              </figcaption>
-            </figure>
-          )}
-
-          <section className="py-14" aria-labelledby="overview">
-            <h2 id="overview" data-reveal className="mb-8 font-mono text-xs uppercase tracking-[0.2em] text-muted">
-              <span data-scramble>Overview</span>
-            </h2>
-            <dl
-              data-spotlight
-              className="spotlight-grid grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2"
-            >
-              {project.overview.map((o, n) => (
-                <div
-                  key={o.label}
-                  data-reveal
-                  style={{ ["--reveal-delay" as string]: `${(n % 2) * 80}ms` }}
-                  className="bg-surface p-6"
-                >
-                  <dt className="font-mono text-xs text-accent-soft">{o.label}</dt>
-                  <dd className="mt-2 leading-relaxed">{o.value}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-
-          {project.methodology.length > 0 && (
-            <section className="border-t border-line py-14" aria-labelledby="method">
-              <h2 id="method" data-reveal className="mb-10 font-mono text-xs uppercase tracking-[0.2em] text-muted">
-                <span data-scramble>{project.methodologyTitle ?? "Methodology"}</span>
-              </h2>
-              <ol className="relative">
-                {project.methodology.map((s, n) => (
-                  <li key={s.title} data-reveal className="relative flex gap-6 pb-10 last:pb-0">
-                    {n < project.methodology.length - 1 && (
-                      <>
-                        <span className="absolute bottom-0 left-[21px] top-12 w-px bg-line" aria-hidden />
-                        <span
-                          className="track-fill absolute bottom-0 left-[21px] top-12 w-px bg-gradient-to-b from-accent-soft to-accent/30"
-                          aria-hidden
-                        />
-                      </>
-                    )}
-                    <span className="node-ring grid size-11 shrink-0 place-items-center rounded-full border border-line bg-surface font-mono text-sm text-accent-soft">
-                      {String(n + 1).padStart(2, "0")}
-                    </span>
-                    <div className="pt-2">
-                      <h3 className="text-lg font-semibold">{s.title}</h3>
-                      <p className="mt-2 leading-relaxed text-muted">{s.body}</p>
-                    </div>
-                  </li>
+            <Label
+              parts={[project.category, project.status, project.period].filter(Boolean)}
+              className="mt-8 border-t border-line-strong pt-5"
+            />
+            <div className="mt-8 grid gap-x-10 gap-y-6 lg:grid-cols-[minmax(0,8fr)_minmax(0,5fr)]">
+              <p className="max-w-[44rem] text-xl leading-snug sm:text-2xl sm:leading-snug">{project.summary}</p>
+              <ul aria-label="Tools and topics" className="label flex flex-wrap content-start gap-x-5 gap-y-1.5">
+                {project.tags.map((t) => (
+                  <li key={t}>{t}</li>
                 ))}
-              </ol>
-            </section>
-          )}
-
-          {project.evidence.length > 0 && (
-            <section className="border-t border-line py-14" aria-labelledby="evidence">
-              <h2 id="evidence" data-reveal className="mb-8 font-mono text-xs uppercase tracking-[0.2em] text-muted">
-                <span data-scramble>Evidence</span>
-              </h2>
-              <div className="grid gap-6 sm:grid-cols-2">
-                {project.evidence.map((e, n) => (
-                  <figure
-                    key={e.src}
-                    data-reveal="clip"
-                    style={{ ["--reveal-delay" as string]: `${(n % 2) * 90}ms` }}
-                    className="group overflow-hidden rounded-2xl border border-line bg-surface [--clip-r:1rem]"
-                  >
-                    <div className="overflow-hidden">
-                      <Image
-                        src={e.src}
-                        alt={e.caption}
-                        width={e.width}
-                        height={e.height}
-                        className="h-auto w-full transition-transform duration-1000 ease-expo group-hover:scale-[1.03]"
-                      />
-                    </div>
-                    <figcaption className="border-t border-line px-5 py-3 font-mono text-xs text-muted">
-                      {e.caption}
-                    </figcaption>
-                  </figure>
+              </ul>
+            </div>
+            {project.links && project.links.length > 0 && (
+              <div className="mt-6 flex flex-wrap gap-x-8">
+                {project.links.map((l) => (
+                  <ArrowLink key={l.href} href={l.href}>
+                    {l.label}
+                  </ArrowLink>
                 ))}
               </div>
-            </section>
-          )}
-        </Container>
+            )}
+          </div>
+        </header>
+
+        <div data-tone="paper" className="tone-paper">
+          <div className="wrap">
+            {opening && (
+              <section aria-labelledby="question" className="grid gap-x-10 gap-y-6 py-16 lg:grid-cols-2 lg:py-24">
+                <h2 id="question" className="display text-4xl text-balance sm:text-6xl">
+                  {opening.question}
+                </h2>
+                <div className="lg:pt-2">
+                  <p className="max-w-[38rem] text-xl leading-relaxed">{opening.answer}</p>
+                  <p className="mt-6 max-w-[38rem] border-t border-line pt-4 text-muted">{opening.setting}</p>
+                </div>
+              </section>
+            )}
+
+            {project.metrics && (
+              <section aria-label="The project in numbers" className="border-t border-line-strong pb-16 pt-6 lg:pb-24">
+                <dl className="grid grid-cols-2 gap-x-10 gap-y-10 lg:grid-cols-4">
+                  {project.metrics.map((m) => (
+                    <div key={m.label} className="flex flex-col-reverse justify-end">
+                      <dt className="mt-3 max-w-[15rem] leading-snug text-muted">{m.label}</dt>
+                      <dd className="display text-[clamp(2.75rem,6vw,5.5rem)] whitespace-nowrap">{m.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+            )}
+
+            {project.video && (
+              <section aria-label="Explainer video" className="pb-16 lg:pb-24">
+                <video controls preload="none" poster={project.video.poster} title={project.video.title} className="w-full bg-ink">
+                  <source src={project.video.src} />
+                  {project.video.captions && (
+                    <track kind="captions" src={project.video.captions} srcLang="en" label="English" default />
+                  )}
+                </video>
+              </section>
+            )}
+
+            {Diagram && (
+              <section aria-label="Architecture diagram" className="pb-16 lg:pb-24">
+                <Diagram />
+              </section>
+            )}
+
+            {project.cover && (
+              <figure className="pb-16 lg:pb-24">
+                <Image
+                  src={project.cover.src}
+                  alt={project.cover.alt}
+                  width={project.cover.width}
+                  height={project.cover.height}
+                  sizes="(min-width: 1600px) 1472px, 94vw"
+                  className="h-auto w-full"
+                />
+                <figcaption className="mt-4 text-muted">{project.cover.caption}</figcaption>
+              </figure>
+            )}
+
+            <Split id="overview" title="Overview">
+              <dl>
+                {project.overview.map((o) => (
+                  <div key={o.label} className="grid gap-x-6 gap-y-1 border-t border-line py-4 first:border-t-0 first:pt-0 sm:grid-cols-[11rem_1fr]">
+                    <dt className="font-semibold">{o.label}</dt>
+                    <dd className="leading-relaxed text-muted">{o.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </Split>
+          </div>
+        </div>
+
+        {project.chapters && <Chapters chapters={project.chapters} />}
+
+        {(project.methodology.length > 0 || project.evidence.length > 0) && (
+          <div data-tone="paper" className="tone-paper">
+            <div className="wrap">
+              {project.methodology.length > 0 && (
+                <Split id="method" title={project.methodologyTitle ?? "Methodology"}>
+                  <ol>
+                    {project.methodology.map((s, n) => (
+                      <li key={s.title} className="grid grid-cols-[3rem_1fr] border-t border-line py-5 first:border-t-0 first:pt-0">
+                        <span className="label pt-1 text-accent">{String(n + 1).padStart(2, "0")}</span>
+                        <div className="max-w-[38rem]">
+                          <h3 className="font-display text-xl font-bold tracking-tight">{s.title}</h3>
+                          <p className="mt-1.5 text-lg leading-relaxed text-muted">{s.body}</p>
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
+                </Split>
+              )}
+              {project.evidence.length > 0 && <Evidence items={project.evidence} />}
+            </div>
+          </div>
+        )}
 
         {project.clients && project.clients.length > 0 && <ClientWork clients={project.clients} />}
 
-        <Container className="max-w-4xl">
-          {project.sections.map((s) => (
-            <section key={s.title} className="border-t border-line py-14">
-              <h2 data-reveal className="mb-6 text-2xl font-semibold tracking-tight">
-                {s.title}
-              </h2>
-              <ul className="space-y-4">
-                {s.items.map((item) => (
-                  <li key={item} data-reveal className="flex gap-4 leading-relaxed text-muted">
-                    <span className="mt-2.5 size-1.5 shrink-0 rounded-full bg-accent" aria-hidden />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
-
-          {project.links && project.links.length > 0 && (
-            <div className="flex flex-wrap gap-3 border-t border-line py-14">
-              {project.links.map((l) => (
-                <a
-                  key={l.href}
-                  href={l.href}
-                  {...(isExternal(l.href) && { target: "_blank", rel: "noopener noreferrer" })}
-                  data-magnetic
-                  className="group inline-flex items-center gap-2 rounded-full border border-line-strong px-5 py-2.5 text-sm font-medium hover:border-fg"
-                >
-                  {l.label}
-                  <ArrowUpRight className="size-4 transition-transform duration-500 ease-expo group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                </a>
-              ))}
-            </div>
-          )}
-
-          <NextProject slug={next.slug} title={next.title} />
-        </Container>
+        <div data-tone="paper" className="tone-paper">
+          <div className="wrap pb-20">
+            {project.sections.map((s) => (
+              <Split key={s.title} title={s.title}>
+                <ul className="space-y-4">
+                  {s.items.map((item) => (
+                    <li key={item} className="max-w-[40rem] border-t border-line pt-4 text-lg leading-relaxed first:border-t-0 first:pt-0">
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </Split>
+            ))}
+            <NextProject slug={next.slug} title={next.title} />
+          </div>
+        </div>
       </article>
     </PageTransition>
+  );
+}
+
+// Section heading in the margin, content in the column.
+function Split({ id, title, children }: { id?: string; title: string; children: React.ReactNode }) {
+  return (
+    <section className="grid gap-x-10 gap-y-8 border-t border-line-strong py-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] lg:py-20">
+      <h2 id={id} className="display max-w-md text-3xl text-balance lg:text-4xl">
+        {title}
+      </h2>
+      <div className="min-w-0">{children}</div>
+    </section>
+  );
+}
+
+function Evidence({ items }: { items: Project["evidence"] }) {
+  return (
+    <section aria-labelledby="evidence" className="border-t border-line-strong py-14 lg:py-20">
+      <h2 id="evidence" className="display text-3xl lg:text-4xl">
+        Evidence
+      </h2>
+      <div className="mt-10 grid gap-x-10 gap-y-12 md:grid-cols-2">
+        {items.map((e) => (
+          <figure key={e.src}>
+            <Image
+              src={e.src}
+              alt={e.caption}
+              width={e.width}
+              height={e.height}
+              sizes="(min-width: 768px) 46vw, 94vw"
+              className="h-auto w-full border border-line"
+            />
+            <figcaption className="mt-3 max-w-[38rem] text-muted">{e.caption}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
   );
 }
 
@@ -242,93 +250,56 @@ export default async function CaseStudy(props: PageProps<"/work/[slug]">) {
 // live site and its source; the brief is the business need, not a metric.
 function ClientWork({ clients }: { clients: ClientProject[] }) {
   return (
-    <section aria-labelledby="clients" className="border-t border-line py-16 md:py-20">
-      <Container>
-        <div className="mx-auto max-w-4xl">
-          <h2 id="clients" data-reveal className="mb-4 font-mono text-xs uppercase tracking-[0.2em] text-muted">
-            <span data-scramble>Client work</span>
+    <section aria-labelledby="clients" data-tone="paper" className="tone-paper">
+      <div className="wrap">
+        <div className="border-t border-line-strong pb-8 pt-14 lg:pt-20">
+          <h2 id="clients" className="display text-4xl sm:text-6xl">
+            Client work
           </h2>
-          <p data-reveal className="mb-16 max-w-2xl text-lg leading-relaxed text-muted">
-            Live sites built through Orvexa Labs — what each business needed, and what was actually built.
+          <p className="mt-5 max-w-2xl text-xl leading-relaxed text-muted">
+            Sites built through Orvexa Labs: what each business needed, and what I built.
           </p>
         </div>
-        <ol className="space-y-24 md:space-y-32">
-          {clients.map((c, n) => (
-            <li key={c.name} className="grid items-center gap-14 lg:grid-cols-[1.2fr_0.8fr] lg:gap-16">
-              <div className={`relative pb-8 sm:pb-10 ${n % 2 ? "lg:order-2" : ""}`}>
-                <div
-                  data-reveal="clip"
-                  className="overflow-clip rounded-2xl border border-line-strong bg-surface shadow-2xl shadow-black/50 [--clip-r:1rem]"
-                >
-                  <Image
-                    src={c.desktop.src}
-                    alt={c.desktop.alt}
-                    width={c.desktop.width}
-                    height={c.desktop.height}
-                    sizes="(min-width: 1152px) 640px, (min-width: 1024px) 56vw, 100vw"
-                    className="h-auto w-full"
-                  />
-                </div>
-                <div
-                  className={`float-phone absolute bottom-0 w-[24%] max-w-[150px] overflow-clip rounded-[1.1rem] border border-line-strong bg-bg shadow-2xl shadow-black/70 ${
-                    n % 2 ? "left-3 sm:left-6" : "right-3 sm:right-6"
-                  }`}
-                >
-                  <Image
-                    src={c.phone.src}
-                    alt={c.phone.alt}
-                    width={c.phone.width}
-                    height={c.phone.height}
-                    sizes="150px"
-                    className="h-auto w-full"
-                  />
-                </div>
+        <ol>
+          {clients.map((c) => (
+            <li key={c.name} className="grid gap-x-10 gap-y-8 border-t border-line py-12 lg:grid-cols-[minmax(0,8fr)_minmax(0,5fr)] lg:py-16">
+              <div className="grid grid-cols-[1fr_22%] items-end gap-3 self-start sm:gap-5">
+                <Image
+                  src={c.desktop.src}
+                  alt={c.desktop.alt}
+                  width={c.desktop.width}
+                  height={c.desktop.height}
+                  sizes="(min-width: 1024px) 46vw, 74vw"
+                  className="h-auto w-full"
+                />
+                <Image
+                  src={c.phone.src}
+                  alt={c.phone.alt}
+                  width={c.phone.width}
+                  height={c.phone.height}
+                  sizes="(min-width: 1024px) 14vw, 20vw"
+                  className="h-auto w-full"
+                />
               </div>
-
-              <div className={n % 2 ? "lg:order-1" : ""}>
-                <p data-reveal className="font-mono text-xs uppercase tracking-wider text-accent-soft">
-                  {c.sector} · {c.location}
-                </p>
-                <h3 data-reveal className="mt-2 font-display text-2xl font-semibold tracking-tight sm:text-3xl">
-                  {c.name}
-                </h3>
-                <p data-reveal className="mt-4 leading-relaxed text-muted">
-                  {c.brief}
-                </p>
-                <div data-reveal>
-                  <h4 className="mt-7 font-mono text-[11px] uppercase tracking-[0.2em] text-muted">What was built</h4>
-                  <ul className="mt-3 space-y-3">
-                    {c.built.map((b) => (
-                      <li key={b} className="flex gap-3 text-sm leading-relaxed text-fg/85">
-                        <span className="mt-2 size-1.5 shrink-0 rounded-full bg-accent" aria-hidden />
-                        {b}
-                      </li>
-                    ))}
-                  </ul>
-                  <ul data-stagger aria-label="Built with" className="mt-6 flex flex-wrap gap-2">
-                    {c.tech.map((t, i) => (
-                      <li key={t} style={{ ["--i" as string]: i }}>
-                        <Tag>{t}</Tag>
-                      </li>
-                    ))}
-                  </ul>
-                  <a
-                    href={c.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    data-magnetic
-                    className="group mt-8 inline-flex items-center gap-2 rounded-full border border-line-strong px-5 py-2.5 text-sm font-medium hover:border-fg"
-                  >
-                    Visit live site
-                    <ArrowUpRight className="size-4 transition-transform duration-500 ease-expo group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                    <span className="sr-only">(opens in a new tab)</span>
-                  </a>
-                </div>
+              <div>
+                <Label parts={[c.sector, c.location]} className="text-accent" />
+                <h3 className="display mt-3 text-3xl">{c.name}</h3>
+                <p className="mt-4 text-lg leading-relaxed">{c.brief}</p>
+                <h4 className="mt-7 font-semibold">What I built</h4>
+                <ul className="mt-2 list-disc space-y-2 pl-5 leading-relaxed text-muted marker:text-accent">
+                  {c.built.map((b) => (
+                    <li key={b}>{b}</li>
+                  ))}
+                </ul>
+                <p className="label mt-6 text-muted">{c.tech.join(", ")}</p>
+                <ArrowLink href={c.url} className="mt-3 text-accent">
+                  Visit {c.name}
+                </ArrowLink>
               </div>
             </li>
           ))}
         </ol>
-      </Container>
+      </div>
     </section>
   );
 }

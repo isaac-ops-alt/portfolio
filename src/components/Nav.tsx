@@ -2,245 +2,212 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
-import { nav, site } from "@/data/site";
-import { ArrowRight, Download } from "./Icons";
+import { useEffect, useRef, useState } from "react";
+import { nav, secondaryNav, site } from "@/data/site";
+import { ArrowUpRight } from "./Icons";
+import { Mark } from "./ui";
 
 const sectionIds = nav.map((item) => item.href.split("#")[1]);
+const city = site.location.split(",")[0];
+const availability = site.availability.split("&")[0].trim();
+
+// The colour each kind of page opens with, so the header is right before any
+// scripting runs. "story" is the homepage opening (see globals.css).
+const openingTone = (path: string) => (path === "/" ? "story" : path.startsWith("/notes/") ? "ink" : "lilac");
+
+const tones: Record<string, string> = {
+  story: "tone-lilac",
+  lilac: "tone-lilac",
+  ink: "tone-ink",
+  paper: "tone-paper",
+};
 
 export default function Nav() {
   const pathname = usePathname();
+  // Remounting per page resets the tone, the label and the menu together.
+  return <Header key={pathname} pathname={pathname} />;
+}
+
+function Header({ pathname }: { pathname: string }) {
   const onHome = pathname === "/";
-  // Links back to the homepage from a case study slide in the "back" direction.
+  // Links back to the homepage from a detail page go "back".
   const back = onHome ? undefined : ["nav-back"];
 
   const [open, setOpen] = useState(false);
+  const [tone, setTone] = useState(openingTone(pathname));
   const [scrolled, setScrolled] = useState(false);
-  const [hidden, setHidden] = useState(false);
-  const [tracked, setTracked] = useState<string | null>(null);
-  // Section highlighting only applies on the homepage.
-  const active = onHome ? tracked : null;
+  const [active, setActive] = useState<string | null>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  const header = useRef<HTMLElement>(null);
 
-  // Scroll state: solid background once scrolled, tuck away while reading
-  // downwards, return on any upward scroll. Only reads scrollY, so it never
-  // forces layout mid-scroll.
+  // Match whichever section is behind the header, and note the current section.
   useEffect(() => {
-    let lastY = window.scrollY;
+    const sections = [...document.querySelectorAll<HTMLElement>("[data-tone]:not(.site-header)")];
+    const anchors = [...sectionIds, "contact"].map((id) => document.getElementById(id)).filter((el) => el !== null);
     let raf = 0;
-
     const update = () => {
       raf = 0;
-      const y = window.scrollY;
-      const dy = y - lastY;
-      lastY = y;
-      setScrolled(y > 8);
-      if (y < 160) setHidden(false);
-      else if (dy > 6) setHidden(true);
-      else if (dy < -6) setHidden(false);
+      // Just below the header, which is where in-page links bring a section to.
+      const line = (header.current?.offsetHeight ?? 0) + 2;
+      const under = sections.findLast((el) => {
+        const r = el.getBoundingClientRect();
+        // An element without a box (display: contents) has no position to test.
+        return r.height > 0 && r.top <= line;
+      });
+      if (under) setTone(under.dataset.tone!);
+      setScrolled(window.scrollY > 160);
+      if (onHome) {
+        const line = window.innerHeight * 0.4;
+        // Page order, not menu order.
+        const reached = anchors
+          .map((el) => ({ id: el.id, top: el.getBoundingClientRect().top }))
+          .filter((a) => a.top < line)
+          .sort((a, b) => b.top - a.top)[0];
+        setActive(reached?.id ?? null);
+      }
     };
-
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update);
     };
-    update();
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
     };
-  }, []);
-
-  // Current section: the last nav section whose top has crossed a line 40%
-  // down the viewport. Sections in between (Stack, Events) keep the previous
-  // one lit; Contact has its own button, so it clears the pill.
-  useEffect(() => {
-    if (!onHome) return;
-    const order = [...sectionIds, "contact"];
-    const passed = new Set<string>();
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          // Touching the line, or entirely above it, means it has been reached.
-          const reached = entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight * 0.4;
-          if (reached) passed.add(entry.target.id);
-          else passed.delete(entry.target.id);
-        }
-        const current = order.findLast((id) => passed.has(id)) ?? null;
-        setTracked(current === "contact" ? null : current);
-      },
-      { rootMargin: "-40% 0px -60% 0px" },
-    );
-    order.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) io.observe(el);
-    });
-    return () => io.disconnect();
   }, [onHome]);
 
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      button.current?.focus();
+    };
+    // The menu only exists below the wide layout.
+    const wide = window.matchMedia("(min-width: 64rem)");
+    const onWide = () => setOpen(false);
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    wide.addEventListener("change", onWide);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      wide.removeEventListener("change", onWide);
+    };
   }, [open]);
 
-  // Sliding pill behind the active link.
-  const links = useRef<Record<string, HTMLAnchorElement | null>>({});
-  const wasActive = useRef(false);
-  const [pill, setPill] = useState<CSSProperties>({ opacity: 0 });
-
-  useLayoutEffect(() => {
-    const measure = () => {
-      const el = active ? links.current[active] : null;
-      if (!el) {
-        wasActive.current = false;
-        return setPill((p) => ({ ...p, opacity: 0 }));
-      }
-      setPill({
-        translate: `${el.offsetLeft}px 0`,
-        width: el.offsetWidth,
-        opacity: 1,
-        // Appearing from nothing: fade in place rather than sliding from the edge.
-        transitionProperty: wasActive.current ? undefined : "opacity",
-      });
-      wasActive.current = true;
-    };
-    measure();
-    window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
-  }, [active]);
-
-  const solid = scrolled || open;
+  const showName = !onHome || scrolled;
 
   return (
     <header
-      data-hidden={hidden && !open ? "" : undefined}
+      ref={header}
+      data-tone={tone}
       style={{ viewTransitionName: "site-header" }}
-      className={`site-header fixed inset-x-0 top-0 z-50 border-b ${
-        // Frosted glass on desktop only: blurring content as it scrolls
-        // underneath is one of the heaviest things a phone GPU can be asked to do.
-        solid ? "border-line bg-bg/90 md:bg-bg/75 md:backdrop-blur-md" : "border-transparent bg-transparent"
-      }`}
+      className={`site-header ${tones[tone] ?? "tone-paper"}`}
+      // Tabbing out of the open menu closes it, so focus is never behind it.
+      onBlur={(e) => {
+        if (open && e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+      }}
     >
-      <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-        <Link href="/" transitionTypes={back} className="group text-lg font-semibold tracking-tight">
-          {site.shortName}
-          <span className="inline-block text-accent transition-transform duration-500 ease-expo group-hover:scale-150">
-            .
-          </span>
-        </Link>
-
-        <div className="relative hidden md:block">
-          <span
-            aria-hidden
-            style={pill}
-            className="nav-pill absolute inset-y-0 left-0 my-auto h-8 rounded-full border border-line-strong bg-white/[0.04]"
-          />
-          <ul className="flex items-center gap-2">
-            {nav.map((item, i) => {
-              const id = sectionIds[i];
-              return (
-                <li key={item.href}>
-                  <Link
-                    ref={(el) => {
-                      links.current[id] = el;
-                    }}
-                    href={item.href}
-                    transitionTypes={back}
-                    data-scramble-hover
-                    aria-current={active === id ? "true" : undefined}
-                    className={`relative block rounded-full px-3 py-1.5 font-mono text-sm transition-colors duration-300 hover:text-fg ${
-                      active === id ? "text-fg" : "text-muted"
-                    }`}
-                  >
-                    <span data-scramble-text>{item.label}</span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-
-        <div className="hidden items-center gap-3 md:flex">
-          {site.cv && (
-            <a
-              href={site.cv}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group inline-flex items-center gap-1.5 font-mono text-sm text-muted transition-colors hover:text-fg"
-            >
-              CV <Download className="size-3.5 transition-transform duration-500 ease-expo group-hover:translate-y-0.5" />
-            </a>
-          )}
-          <Link
-            href="/#contact"
-            transitionTypes={back}
-            data-magnetic
-            className="group inline-flex items-center gap-1.5 rounded-full bg-fg px-4 py-2 text-sm font-medium text-bg hover:bg-accent-soft"
-          >
-            Contact
-            <ArrowRight className="size-3.5 transition-transform duration-500 ease-expo group-hover:translate-x-0.5" />
-          </Link>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setOpen((v) => !v)}
-          aria-expanded={open}
-          aria-controls="mobile-menu"
-          aria-label={open ? "Close menu" : "Open menu"}
-          className="-mr-2 rounded-lg p-2 text-fg md:hidden"
+      <div className="wrap">
+        <nav
+          aria-label="Main"
+          className="flex h-(--header-h) items-center justify-between gap-4 border-b border-line-strong lg:grid lg:grid-cols-[minmax(0,321fr)_minmax(0,434fr)_minmax(0,361fr)] lg:gap-[2.9vw]"
         >
-          <span aria-hidden className="burger relative block size-5">
-            <span />
-            <span />
-          </span>
-        </button>
-      </nav>
-
-      <div id="mobile-menu" data-open={open ? "" : undefined} inert={!open} className="mobile-menu">
-        <div>
-          <div className="border-t border-line bg-bg px-4 pb-6 pt-2">
-            <ul className="flex flex-col">
-              {nav.map((item, i) => (
-                <li key={item.href} data-item style={{ ["--i" as string]: i }}>
-                  <Link
-                    href={item.href}
-                    transitionTypes={back}
-                    onClick={() => setOpen(false)}
-                    className="flex items-center justify-between border-b border-line py-4 text-lg"
-                  >
-                    {item.label}
-                    <span className="font-mono text-xs text-muted">{String(i + 1).padStart(2, "0")}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <div data-item style={{ ["--i" as string]: nav.length }} className="mt-6 flex gap-3">
+          <div className="flex min-w-0 items-center gap-3 lg:gap-5">
+            <Link href="/" transitionTypes={back} aria-label={`${site.shortName}, home`} className="-m-1.5 shrink-0 p-1.5">
+              <Mark className="size-7 lg:size-8" />
+            </Link>
+            {showName || !availability ? (
               <Link
-                href="/#contact"
+                href="/"
                 transitionTypes={back}
-                onClick={() => setOpen(false)}
-                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-fg px-4 py-3 text-sm font-medium text-bg"
+                tabIndex={-1}
+                aria-hidden
+                className="font-display text-base font-bold tracking-tight whitespace-nowrap lg:text-xl"
               >
-                Contact <ArrowRight className="size-3.5" />
+                {site.shortName}
               </Link>
-              {site.cv && (
-                <a
-                  href={site.cv}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-line-strong px-4 py-3 text-sm"
-                >
-                  CV <Download className="size-3.5" />
-                </a>
-              )}
-            </div>
+            ) : (
+              <p className="text-sm font-semibold leading-tight lg:font-mono lg:text-xs lg:font-normal lg:uppercase">
+                <span className="hidden xl:inline">{city} / </span>
+                {availability}
+              </p>
+            )}
           </div>
-        </div>
+
+          <ul className="hidden items-center gap-8 lg:flex xl:gap-11">
+            {nav.map((item, i) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  transitionTypes={back}
+                  aria-current={active === sectionIds[i] ? "true" : undefined}
+                  className="block border-b-[1.5px] border-transparent py-2 font-semibold hover:border-current aria-[current]:border-current"
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+
+          <div className="flex shrink-0 items-center gap-5 lg:justify-end lg:gap-9">
+            {site.cv && (
+              <a href={site.cv} className="link !gap-2 lg:!gap-3">
+                <span>
+                  <span className="hidden lg:inline">View </span>CV
+                </span>
+                <ArrowUpRight className="size-4" />
+              </a>
+            )}
+            <Link
+              href="/#contact"
+              transitionTypes={back}
+              className="hidden items-center gap-2.5 rounded-full bg-fg px-5 py-3 font-semibold text-bg transition-opacity hover:opacity-85 lg:inline-flex"
+            >
+              Contact <ArrowUpRight className="size-4" />
+            </Link>
+            <button
+              ref={button}
+              type="button"
+              onClick={() => setOpen((v) => !v)}
+              aria-expanded={open}
+              aria-controls="mobile-menu"
+              className="menu-button -mr-2 min-h-11 px-2 font-semibold lg:hidden"
+            >
+              {open ? "Close" : "Menu"}
+            </button>
+          </div>
+        </nav>
       </div>
 
-      <span aria-hidden className="scroll-progress absolute inset-x-0 -bottom-px h-px bg-gradient-to-r from-accent via-accent-soft to-accent" />
+      <div
+        id="mobile-menu"
+        hidden={!open}
+        className="tone-ink absolute inset-x-0 top-full h-[calc(100dvh-var(--header-h))] overflow-y-auto lg:hidden"
+      >
+        <div className="wrap flex min-h-full flex-col justify-between gap-10 py-8">
+          <ul>
+            {[...nav, ...secondaryNav, { label: "Contact", href: "/#contact" }].map((item) => (
+              <li key={item.href} className="border-b border-line">
+                <Link
+                  href={item.href}
+                  transitionTypes={back}
+                  onClick={() => setOpen(false)}
+                  className="display flex items-center justify-between py-4 text-3xl"
+                >
+                  {item.label}
+                  <ArrowUpRight className="size-6 text-accent" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <p className="label text-muted">
+            {site.location} / {site.availability}
+          </p>
+        </div>
+      </div>
     </header>
   );
 }

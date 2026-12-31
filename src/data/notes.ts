@@ -136,12 +136,16 @@ export const notes: Note[] = [
     ],
     related: [
       { label: "Windows Security Lab — the full case study", href: "/work/penetration-testing-lab" },
+      { label: "Hybrid Cloud SOC Lab — watching a system I own", href: "/work/hybrid-cloud-soc-lab" },
       { label: "SkyGrid Networks — designing segmentation in", href: "/work/enterprise-network" },
     ],
   },
 ];
 
 export const getNote = (slug: string) => notes.find((n) => n.slug === slug);
+
+// Field notes are numbered from the oldest. New notes go at the top of the array.
+export const fieldNumber = (note: Note) => String(notes.length - notes.indexOf(note)).padStart(2, "0");
 
 // Rough reading time at ~220 words a minute.
 export const readingTime = (note: Note) => {

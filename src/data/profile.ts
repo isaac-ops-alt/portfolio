@@ -51,23 +51,77 @@ export const education: Role[] = [
   },
 ];
 
-// Only tools used in real work: the labs, the internships, client sites and this portfolio.
+// Only tools and skills used in real work: the labs, the internships, client
+// sites and this portfolio.
 export const stack = [
   {
-    group: "Cybersecurity & Security Testing",
+    group: "Security operations",
+    items: [
+      "Wazuh SIEM",
+      "Sysmon",
+      "Detection engineering",
+      "Security event analysis",
+      "File integrity monitoring",
+      "Incident investigation",
+      "Automated response",
+      "MITRE ATT&CK",
+    ],
+  },
+  {
+    group: "Security testing",
     items: ["Kali Linux", "Nmap", "Metasploit", "Meterpreter", "Wireshark"],
   },
   {
-    group: "Networking & Infrastructure",
-    items: ["TCP/IP", "VLANs", "VLSM", "OSPF", "SSH", "DNS", "Cisco Packet Tracer"],
+    group: "Networking",
+    items: ["WireGuard", "TCP/IP", "VLANs", "VLSM", "OSPF", "SSH", "DNS", "Cisco Packet Tracer"],
   },
   {
-    group: "Software Development",
+    group: "Systems and cloud",
+    items: ["Linux server hardening", "Ubuntu Server", "Windows", "VirtualBox", "GLPI", "Vercel"],
+  },
+  {
+    group: "Software development",
     items: ["HTML", "CSS", "JavaScript", "TypeScript", "React", "Next.js", "Tailwind CSS", "Python", "Git", "GitHub"],
   },
+];
+
+// The tools worth asking me about, each tied to where I used it.
+export const toolEvidence = [
   {
-    group: "Systems & Cloud",
-    items: ["Linux", "Windows", "VirtualBox", "GLPI", "Vercel"],
+    tools: ["Wazuh SIEM", "Sysmon"],
+    used: "Wrote a rule that turns repeated failed Windows logins into one alert.",
+    source: "Hybrid Cloud SOC Lab",
+    href: "/work/hybrid-cloud-soc-lab",
+  },
+  {
+    tools: ["WireGuard", "Linux server hardening"],
+    used: "Kept the SIEM's own ports off the internet and SSH on keys only.",
+    source: "Hybrid Cloud SOC Lab",
+    href: "/work/hybrid-cloud-soc-lab",
+  },
+  {
+    tools: ["Nmap", "Metasploit"],
+    used: "Found exposed SMB on a Windows 7 host, then confirmed the missing patch before exploiting it.",
+    source: "Windows Security Lab",
+    href: "/work/penetration-testing-lab",
+  },
+  {
+    tools: ["OSPF", "VLANs"],
+    used: "Joined three simulated branches and kept each department's traffic separate.",
+    source: "SkyGrid Networks",
+    href: "/work/enterprise-network",
+  },
+  {
+    tools: ["GLPI"],
+    used: "Installed it on staff computers to track equipment and support requests.",
+    source: "Port Authority of Douala, internship",
+    href: "/notes/patching-and-inventory",
+  },
+  {
+    tools: ["HTML", "CSS", "JavaScript"],
+    used: "Built three client sites that are live today.",
+    source: "Orvexa Labs",
+    href: "/work/orvexa-labs",
   },
 ];
 

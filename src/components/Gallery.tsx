@@ -77,7 +77,7 @@ export default function Gallery({ photos, label, tiles }: { photos: Photo[]; lab
     <>
       {/* self-start: if a grid parent stretched this to the row's height, the
           aspect ratio would derive the width from it and overflow the column. */}
-      <ul className="grid aspect-square w-full grid-cols-3 grid-rows-2 gap-2 self-start sm:aspect-[4/3] sm:gap-3 lg:sticky lg:top-24">
+      <ul className="grid aspect-square w-full grid-cols-3 grid-rows-2 gap-2 self-start sm:aspect-[4/3] sm:gap-3">
         {tiles.map((t, n) => {
           const p = photos[t.index];
           const showsMore = n === tiles.length - 1 && hidden > 0;
@@ -87,7 +87,7 @@ export default function Gallery({ photos, label, tiles }: { photos: Photo[]; lab
                 type="button"
                 onClick={(e) => open(t.index, e.currentTarget)}
                 aria-label={showsMore ? `View all ${photos.length} photos` : `Enlarge photo: ${p.caption}`}
-                className="group/tile relative block size-full overflow-clip rounded-2xl border border-line bg-surface-2"
+                className="group/tile relative block size-full overflow-clip bg-ink"
               >
                 <Image
                   src={p.src}
@@ -95,14 +95,14 @@ export default function Gallery({ photos, label, tiles }: { photos: Photo[]; lab
                   fill
                   sizes={t.sizes}
                   style={{ objectPosition: t.pos ?? "50% 50%" }}
-                  className="object-cover transition-transform duration-1000 ease-expo group-hover/tile:scale-[1.05]"
+                  className="object-cover"
                 />
                 {showsMore ? (
-                  <span className="absolute inset-0 grid place-items-center bg-bg/65 font-mono text-sm text-fg transition-colors duration-300 group-hover/tile:bg-bg/50">
+                  <span className="absolute inset-0 grid place-items-center bg-ink/75 font-mono text-sm text-paper">
                     +{hidden} more
                   </span>
                 ) : (
-                  <span className="absolute right-2.5 top-2.5 grid size-8 place-items-center rounded-full bg-bg/70 text-fg opacity-0 transition-opacity duration-300 group-hover/tile:opacity-100 group-focus-visible/tile:opacity-100">
+                  <span className="absolute right-2.5 top-2.5 grid size-9 place-items-center bg-lilac text-ink opacity-0 transition-opacity duration-300 group-hover/tile:opacity-100 group-focus-visible/tile:opacity-100">
                     <Expand className="size-3.5" />
                   </span>
                 )}
@@ -120,7 +120,7 @@ export default function Gallery({ photos, label, tiles }: { photos: Photo[]; lab
         onClick={(e) => e.target === e.currentTarget && !swiped.current && close()}
         onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}
-        className="lightbox"
+        className="lightbox tone-ink"
       >
         <button type="button" onClick={close} aria-label="Close" className="lightbox-btn right-4 top-4 sm:right-6 sm:top-6">
           <Close />
