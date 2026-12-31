@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import Chapters from "@/components/Chapters";
 import { ArrowLeft } from "@/components/Icons";
 import LabVideo from "@/components/LabVideo";
+import { StageBand } from "@/components/Stage";
 import NextProject from "@/components/NextProject";
 import SocDiagram from "@/components/SocDiagram";
 import { ArrowLink, Label, nth, PageTransition, ProjectTitle, Rise } from "@/components/ui";
@@ -90,6 +91,8 @@ export default async function CaseStudy(props: PageProps<"/work/[slug]">) {
             )}
           </div>
         </header>
+
+        {project.stage && <StageBand name={project.stage} />}
 
         <div data-tone="paper" className="tone-paper">
           <div className="wrap">

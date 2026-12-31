@@ -5,20 +5,26 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { WorkItem } from "@/data/home";
 import { ArrowUpRight } from "./Icons";
+import Stage, { HoldButton } from "./Stage";
 import { Label, nth, ProjectTitle } from "./ui";
 
 // The project index. Every row is a plain link to its case study. On wide
 // screens a preview sits beside the list and follows the pointer or keyboard
 // focus; all previews share one grid cell, so nothing moves when it changes.
 // The lilac bar slides between rows, and each preview is wiped in from the
-// direction the bar came from.
+// direction the bar came from. Items with a `stage` play a live opening instead
+// of showing a picture.
 export default function WorkIndex({ items, initial, start }: { items: WorkItem[]; initial: string; start: number }) {
   const [active, setActive] = useState(items.some((i) => i.slug === initial) ? initial : items[0]?.slug);
   const [last, setLast] = useState<{ slug: string; from: "above" | "below" } | null>(null);
   const list = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLSpanElement>(null);
+  const shots = useRef<HTMLDivElement>(null);
+  const [held, setHeld] = useState(false);
+  const [touched, setTouched] = useState(false);
 
   const show = (slug: string) => {
+    setTouched(true);
     if (slug === active) return;
     const at = (s: string) => items.findIndex((i) => i.slug === s);
     setLast({ slug: active, from: at(slug) > at(active) ? "below" : "above" });
@@ -42,6 +48,32 @@ export default function WorkIndex({ items, initial, start }: { items: WorkItem[]
     ro.observe(box);
     return () => ro.disconnect();
   }, [active]);
+
+  // The list introduces itself: once the first opening has played, the bar steps
+  // down to the next one. Once only, and not after someone has taken over.
+  const after = items[items.findIndex((i) => i.slug === initial) + 1];
+  const next = !touched && !held && active === initial && after?.stage ? after.slug : null;
+  useEffect(() => {
+    const el = shots.current;
+    if (!next || !el || !document.documentElement.classList.contains("motion")) return;
+    let timer = 0;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        clearTimeout(timer);
+        if (e.intersectionRatio < 0.6) return;
+        timer = window.setTimeout(() => {
+          setLast({ slug: initial, from: "below" });
+          setActive(next);
+        }, 9000);
+      },
+      { threshold: [0, 0.6] },
+    );
+    io.observe(el);
+    return () => {
+      clearTimeout(timer);
+      io.disconnect();
+    };
+  }, [next, initial]);
 
   return (
     <div className="grid lg:grid-cols-[minmax(0,574fr)_minmax(0,675fr)] lg:gap-10">
@@ -82,18 +114,34 @@ export default function WorkIndex({ items, initial, start }: { items: WorkItem[]
                 </span>
                 <ArrowUpRight className="size-6 self-center" />
               </Link>
-              {item.inline && item.preview && (
-                <Link href={`/work/${item.slug}`} transitionTypes={["nav-forward"]} className="block pb-6 lg:hidden">
-                  <Image
-                    src={item.preview.src}
-                    alt={item.preview.alt}
-                    width={item.preview.width}
-                    height={item.preview.height}
-                    sizes="100vw"
-                    className="h-auto w-full"
-                  />
-                  <span className="mt-3 block">{item.caption}</span>
-                </Link>
+              {item.inline && (
+                <div className="pb-6 lg:hidden">
+                  <div className="relative">
+                    <Link
+                      href={`/work/${item.slug}`}
+                      transitionTypes={["nav-forward"]}
+                      aria-label={`${item.title}, case study`}
+                      className="block"
+                    >
+                      {item.stage ? (
+                        <Stage name={item.stage} held={held} />
+                      ) : (
+                        item.preview && (
+                          <Image
+                            src={item.preview.src}
+                            alt=""
+                            width={item.preview.width}
+                            height={item.preview.height}
+                            sizes="100vw"
+                            className="h-auto w-full"
+                          />
+                        )
+                      )}
+                    </Link>
+                    {item.stage && <HoldButton name={item.stage} held={held} onChange={setHeld} />}
+                  </div>
+                  <p className="mt-3">{item.caption}</p>
+                </div>
               )}
             </li>
           ))}
@@ -101,42 +149,49 @@ export default function WorkIndex({ items, initial, start }: { items: WorkItem[]
       </div>
 
       <div data-in="wipe" className="hidden lg:block">
-        <div className="grid pt-5 lg:sticky lg:top-(--header-h)">
+        <div ref={shots} className="grid pt-5 lg:sticky lg:top-(--header-h)">
           {items.map((item) => (
-            <Link
+            <div
               key={item.slug}
-              href={`/work/${item.slug}`}
-              transitionTypes={["nav-forward"]}
               // The outgoing preview stays painted underneath while the next covers it.
               inert={active !== item.slug}
               data-from={active === item.slug ? last?.from : undefined}
-              className={`preview col-start-1 row-start-1 self-start ${
+              className={`preview relative col-start-1 row-start-1 self-start ${
                 active === item.slug ? "preview-on" : last?.slug === item.slug ? "preview-last" : "invisible"
               }`}
             >
-              <span
-                className="preview-shot relative block aspect-[675/387] overflow-hidden bg-ink"
-                style={{ background: item.preview?.backdrop }}
-              >
-                {item.preview ? (
-                  <Image
-                    src={item.preview.src}
-                    alt={item.preview.alt}
-                    fill
-                    sizes="(min-width: 1024px) 52vw, 1px"
-                    className={item.preview.fit === "contain" ? "object-contain p-4" : "object-cover object-top"}
-                  />
-                ) : (
-                  <span className="display absolute inset-0 flex items-end p-8 text-5xl text-lilac text-balance">
-                    {item.question ?? item.title}
-                  </span>
-                )}
-              </span>
-              <span className="preview-words block">
-                <Label parts={item.label} className="mt-6 text-accent" />
-                <span className="mt-3 block max-w-[38rem] text-xl leading-snug xl:text-2xl xl:leading-snug">{item.caption}</span>
-              </span>
-            </Link>
+              <Link href={`/work/${item.slug}`} transitionTypes={["nav-forward"]} className="block">
+                <span
+                  className="preview-shot relative block aspect-[675/387] overflow-hidden bg-ink"
+                  style={{ background: item.preview?.backdrop }}
+                >
+                  {item.stage ? (
+                    <Stage name={item.stage} active={active === item.slug} held={held} />
+                  ) : item.preview ? (
+                    <Image
+                      src={item.preview.src}
+                      alt={item.preview.alt}
+                      fill
+                      sizes="(min-width: 1024px) 52vw, 1px"
+                      className={item.preview.fit === "contain" ? "object-contain p-4" : "object-cover object-top"}
+                    />
+                  ) : (
+                    <span className="display absolute inset-0 flex items-end p-8 text-5xl text-lilac text-balance">
+                      {item.question ?? item.title}
+                    </span>
+                  )}
+                </span>
+                <span className="preview-words block">
+                  <Label parts={item.label} className="mt-6 text-accent" />
+                  <span className="mt-3 block max-w-[38rem] text-xl leading-snug xl:text-2xl xl:leading-snug">{item.caption}</span>
+                </span>
+              </Link>
+              {item.stage && (
+                <div className="pointer-events-none absolute inset-x-0 top-0 aspect-[675/387] *:pointer-events-auto">
+                  <HoldButton name={item.stage} held={held} onChange={setHeld} />
+                </div>
+              )}
+            </div>
           ))}
         </div>
       </div>

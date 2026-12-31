@@ -52,6 +52,7 @@ Motion is CSS plus a few small components, with no animation library. How things
 
 - **Opening:** on wide windows at least 480px tall, the dark field-note panel stays in view between the opening and the first note, driven by scroll position.
 - **SOC lab model:** `src/components/DetectionDemo.tsx` plays rule 100102 on the homepage. Its numbers match the published rule and test, so change them together.
+- **Orvexa and Skalen openings:** `src/components/Stage.tsx` and `stages.css` rebuild the openings of orvexalab.tech from Orvexa's own film, logo and app previews. A project shows one with its `stage` field. If the company's site changes, update them here too.
 - **SOC lab video:** `src/components/LabVideo.tsx` plays once, muted, when it is on screen. The file and poster are in `public/video/`.
 
 With reduced motion, without JavaScript, or in a browser without scroll-driven animation, the same content is simply there.

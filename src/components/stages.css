@@ -1,0 +1,707 @@
+/* The Orvexa and Skalen stages (Stage.tsx). Sizes are in cqi, a hundredth of the
+   stage's own width, so a card is the full band seen from further away.
+   Colours, type and easing are Orvexa's, not this site's. */
+
+@property --wipe {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 360deg;
+}
+@property --iris {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+.stage {
+  --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+  position: relative;
+  display: block;
+  overflow: clip;
+  container: stage / inline-size;
+  font-family: var(--font-dm), ui-sans-serif, system-ui, sans-serif;
+  font-optical-sizing: auto;
+}
+.stage-orvexa {
+  background: #08080a;
+  color: #f5f5f4;
+}
+.stage-skalen {
+  background: #f7f4ec;
+  color: #272040;
+}
+.stage-card {
+  aspect-ratio: 675 / 387;
+}
+.stage-skalen.stage-card {
+  box-shadow: inset 0 0 0 1px rgb(39 32 64 / 0.16);
+}
+@media (max-width: 39.99rem) {
+  .stage-orvexa.stage-card {
+    aspect-ratio: 4 / 4.9;
+  }
+  .stage-skalen.stage-card {
+    aspect-ratio: 4 / 5.7;
+  }
+}
+
+/* ---------------------------------------------------------------- Orvexa */
+
+.orx {
+  position: relative;
+  isolation: isolate;
+  /* The film is lightened against this, which hides its own black edges. */
+  background: #08080a;
+  display: grid;
+  height: 100%;
+}
+.orx-copy {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: start;
+}
+.orx-title {
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  line-height: 0.97;
+}
+.orx-line {
+  display: block;
+  overflow: clip;
+  /* Room for the descender in "you", without moving the lines apart. */
+  padding-bottom: 0.16em;
+  margin-bottom: -0.16em;
+  white-space: nowrap;
+}
+.orx-line > span {
+  display: inline-block;
+}
+.orx-dot {
+  display: inline-block;
+  color: #7132f5;
+}
+.orx-lede {
+  letter-spacing: -0.018em;
+  line-height: 1.43;
+}
+.orx-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.5rem;
+  min-height: 3.25rem;
+  padding: 0.6rem 1.25rem;
+  border-radius: 4px;
+  background: #7132f5;
+  color: #fff;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  transition: background-color 0.2s;
+}
+.orx-button:hover {
+  background: #5f22de;
+}
+.orx-orbit {
+  aspect-ratio: 1056 / 896;
+  perspective: 1100px;
+  mix-blend-mode: lighten;
+  pointer-events: none;
+}
+.orx-orbit > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform: rotateX(var(--lean-y, 0deg)) rotateY(var(--lean-x, 0deg));
+}
+.orx-orbit > video {
+  opacity: 0;
+}
+.orx-orbit[data-rolling] > video {
+  opacity: 1;
+}
+.orx-orbit[data-rolling] > img {
+  opacity: 0;
+}
+
+.stage-card .orx-copy {
+  align-content: center;
+  padding-inline: 5.4cqi;
+}
+.stage-card .orx-copy > .orx-brand {
+  position: absolute;
+  left: 5.4cqi;
+  top: 4.6cqi;
+  font-size: 2.5cqi;
+}
+.stage-card .orx-title {
+  margin-top: 3cqi;
+  font-size: 6.9cqi;
+}
+.stage-card .orx-lede {
+  max-width: 17em;
+  margin-top: 2.6cqi;
+  font-size: 2.45cqi;
+}
+.stage-card .orx-orbit {
+  position: absolute;
+  z-index: -1;
+  right: -1.5cqi;
+  top: 50%;
+  width: 49cqi;
+  translate: 0 -50%;
+}
+@media (max-width: 39.99rem) {
+  .stage-card .orx-copy {
+    align-content: start;
+    padding: 20cqi 7cqi 0;
+  }
+  .stage-card .orx-copy > .orx-brand {
+    left: 7cqi;
+    top: 7.5cqi;
+    font-size: 4.6cqi;
+  }
+  .stage-card .orx-title {
+    margin-top: 0;
+    font-size: 11.8cqi;
+  }
+  .stage-card .orx-lede {
+    display: none;
+  }
+  .stage-card .orx-orbit {
+    right: 4cqi;
+    top: auto;
+    bottom: -5cqi;
+    width: 92cqi;
+    translate: none;
+  }
+}
+
+.stage-full .orx {
+  align-items: center;
+  padding-block: 3rem 1.5rem;
+}
+.stage-full .orx-title {
+  font-size: clamp(2.6rem, 13cqi, 6rem);
+}
+.stage-full .orx-lede {
+  max-width: 23em;
+  margin-top: 1.4rem;
+  font-size: clamp(1.0625rem, 1.46cqi, 1.45rem);
+}
+.stage-full .orx-button {
+  margin-top: clamp(1.5rem, 2.64cqi, 2.6rem);
+}
+.stage-full .orx-orbit {
+  position: relative;
+  justify-self: center;
+  width: min(98cqi, 40rem);
+  margin-inline: calc(var(--gutter) * -1);
+}
+@media (min-width: 64rem) {
+  .stage-full .orx {
+    grid-template-columns: minmax(0, 1fr) auto;
+    min-height: min(46cqi, 100svh - var(--header-h), 46rem);
+    padding-block: 2rem;
+  }
+  .stage-full .orx-title {
+    font-size: clamp(3.4rem, 6.74cqi, 6.75rem);
+  }
+  .stage-full .orx-orbit {
+    /* On a short window the height decides. */
+    width: min(50cqi, 104svh, 50rem);
+    margin: -3rem -2cqi -3rem 0;
+  }
+}
+
+/* The logo. */
+.orx-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.62em;
+  font-family: var(--font-poppins), var(--font-dm), sans-serif;
+  line-height: 1;
+}
+.orx-mark {
+  width: 2.11em;
+  height: 2.11em;
+  background: #d5cff0;
+  mask: url("/images/work/orvexa/mark.webp") center / contain no-repeat;
+}
+.orx-bar {
+  width: 1px;
+  height: 1.7em;
+  background: rgb(213 207 240 / 0.45);
+}
+.orx-word {
+  position: relative;
+}
+.orx-name {
+  display: block;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  text-shadow:
+    0 0 0.45em rgb(139 92 246 / 0.75),
+    0 0 1.1em rgb(108 59 255 / 0.5);
+}
+.orx-name > span {
+  display: inline-block;
+}
+.orx-labs {
+  position: absolute;
+  right: -0.4em;
+  top: 3.7em;
+  font-size: 0.27em;
+  letter-spacing: 0.24em;
+  color: #b7b3d2;
+}
+.orx-intro {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: none;
+  place-items: center;
+  background: #08080a;
+  color: #f5f5f4;
+  pointer-events: none;
+}
+.orx-intro .orx-brand {
+  font-size: clamp(1.4rem, 6.4cqi, 3.4rem);
+}
+
+/* The opening: the logo assembles, an iris opens on the page behind it, and the
+   page arrives as it does so. */
+.motion .orx-intro {
+  display: grid;
+}
+.motion .stage:not([data-on]) .orx-brand-intro {
+  opacity: 0;
+}
+.motion .stage[data-on] .orx-intro {
+  mask: radial-gradient(circle at 50% 50%, transparent var(--iris), #000 calc(var(--iris) + 0.4%));
+  animation: orx-iris 0.95s var(--ease-io) 1.55s both;
+}
+.motion .stage[data-on] .orx-brand-intro {
+  animation: orx-brand-out 0.45s ease-in 1.5s both;
+}
+.motion .stage[data-on] .orx-brand-intro .orx-mark {
+  mask:
+    url("/images/work/orvexa/mark.webp") center / contain no-repeat,
+    conic-gradient(from -90deg, #000 var(--wipe), transparent var(--wipe));
+  mask-composite: intersect;
+  animation: orx-mark 1s var(--ease-arrive) 0.05s both;
+}
+.motion .stage[data-on] .orx-brand-intro .orx-bar {
+  animation: orx-bar 0.7s var(--ease-arrive) 0.45s both;
+}
+.motion .stage[data-on] .orx-brand-intro .orx-name > span {
+  animation: orx-letter 0.75s var(--ease-arrive) calc(0.5s + var(--i) * 50ms) both;
+}
+.motion .stage[data-on] .orx-brand-intro .orx-labs {
+  animation: orx-labs 0.8s var(--ease-arrive) 0.95s both;
+}
+.motion .stage[data-on] .orx-line > span {
+  animation: orx-line 0.95s var(--ease-arrive) calc(1.95s + var(--i) * 80ms) both;
+}
+.motion .stage[data-on] .orx-dot {
+  animation: orx-dot 0.6s var(--ease-arrive) 2.75s both;
+}
+.motion .stage[data-on] :is(.orx-lede, .orx-button) {
+  animation: orx-up 0.8s var(--ease-arrive) 2.35s both;
+}
+.motion .stage[data-on] .orx-button {
+  animation-delay: 2.5s;
+}
+.motion .stage[data-on] .orx-orbit {
+  animation: orx-arrive 1.6s var(--ease-arrive) 1.7s both;
+}
+@keyframes orx-iris {
+  from {
+    --iris: 0%;
+  }
+  to {
+    --iris: 110%;
+    visibility: hidden;
+  }
+}
+@keyframes orx-brand-out {
+  to {
+    scale: 1.14;
+    opacity: 0;
+    filter: blur(8px);
+  }
+}
+@keyframes orx-mark {
+  from {
+    --wipe: 0deg;
+    rotate: -70deg;
+    scale: 0.86;
+  }
+  to {
+    --wipe: 360deg;
+  }
+}
+@keyframes orx-bar {
+  from {
+    scale: 1 0;
+    opacity: 0;
+  }
+}
+@keyframes orx-letter {
+  from {
+    translate: 0 0.55em;
+    opacity: 0;
+    filter: blur(6px);
+  }
+}
+@keyframes orx-labs {
+  from {
+    translate: -0.8em 0;
+    opacity: 0;
+  }
+}
+@keyframes orx-line {
+  from {
+    translate: 0 108%;
+  }
+}
+@keyframes orx-dot {
+  from {
+    scale: 0;
+  }
+}
+@keyframes orx-up {
+  from {
+    translate: 0 1rem;
+    opacity: 0;
+  }
+}
+@keyframes orx-arrive {
+  from {
+    scale: 0.8;
+    rotate: -16deg;
+    opacity: 0;
+  }
+}
+
+/* ---------------------------------------------------------------- Skalen */
+
+.skl {
+  position: relative;
+  display: grid;
+  height: 100%;
+}
+.skl-kick,
+.skl-note {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #8f4a21;
+}
+.skl-word {
+  aspect-ratio: 1179 / 228;
+  background: #272040;
+  mask: url("/images/work/skalen/wordmark.webp") left center / contain no-repeat;
+}
+.skl-status {
+  font-weight: 700;
+  color: #8f4a21;
+}
+.skl-ask {
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.12;
+}
+.skl-w {
+  display: inline-block;
+  overflow: clip;
+  padding-bottom: 0.2em;
+  margin-bottom: -0.2em;
+  white-space: pre;
+}
+.skl-w > span {
+  display: inline-block;
+}
+.skl-trio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.skl-phones {
+  position: relative;
+  width: 100%;
+  height: calc(var(--pw) * 2.2);
+}
+.skl-arc {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--pw) * 2.2);
+  height: calc(var(--pw) * 2.2);
+  margin: calc(var(--pw) * -1.1);
+  border: 1.5px solid #dcd5cb;
+  border-radius: 50%;
+}
+/* The bead passes in front of the two phones behind, and behind the one in front. */
+.skl-bead {
+  z-index: 2;
+  border-color: transparent;
+}
+.skl-bead::after {
+  content: "";
+  position: absolute;
+  right: calc(var(--pw) * -0.035);
+  top: 50%;
+  width: calc(var(--pw) * 0.065);
+  aspect-ratio: 1;
+  translate: 0 -50%;
+  border-radius: 50%;
+  background: #cf7b3d;
+}
+.skl-phone {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 3;
+  width: var(--pw);
+  padding: calc(var(--pw) * 0.027);
+  border-radius: calc(var(--pw) * 0.135);
+  background: #272040;
+  transform: translate(-50%, -50%);
+}
+.skl-phone > img {
+  width: 100%;
+  height: auto;
+  border-radius: calc(var(--pw) * 0.11);
+}
+.skl-phone[data-pos="left"],
+.skl-phone[data-pos="right"] {
+  z-index: 1;
+  opacity: 0.72;
+}
+.skl-phone[data-pos="left"] {
+  transform: translate(calc(-50% - var(--pw) * 0.73), calc(-50% + var(--pw) * 0.14)) scale(0.77);
+}
+.skl-phone[data-pos="right"] {
+  transform: translate(calc(-50% + var(--pw) * 0.73), calc(-50% + var(--pw) * 0.14)) scale(0.77);
+}
+.skl-tabs {
+  display: flex;
+  justify-content: center;
+}
+.skl-tab {
+  position: relative;
+  white-space: nowrap;
+  font-weight: 700;
+  color: #6a6377;
+}
+.skl-tab:is([aria-pressed="true"], [data-current]) {
+  color: #272040;
+}
+button.skl-tab {
+  cursor: pointer;
+}
+button.skl-tab:hover {
+  color: #272040;
+}
+.stage-skalen :focus-visible {
+  outline-color: #8f4a21;
+}
+.skl-line {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: #8f4a21;
+  transform-origin: left;
+}
+
+.stage-card .skl {
+  grid-template-columns: 41cqi minmax(0, 1fr);
+  align-items: center;
+  padding-left: 5.4cqi;
+  --pw: 20.5cqi;
+}
+.stage-card .skl-word {
+  width: 30cqi;
+}
+.stage-card .skl-status {
+  margin-top: 2.6cqi;
+  font-size: 2.1cqi;
+}
+.stage-card .skl-ask {
+  margin-top: 5.4cqi;
+  font-size: 4.6cqi;
+}
+.stage-card .skl-tabs {
+  gap: 3cqi;
+  margin-top: 1.2cqi;
+  font-size: 2.05cqi;
+}
+.stage-card .skl-tab {
+  padding: 0.6cqi 0.6cqi 1cqi;
+}
+.stage-card .skl-line {
+  height: 2px;
+}
+@media (max-width: 39.99rem) {
+  .stage-card .skl {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: space-between;
+    padding: 8cqi 0 5cqi;
+    --pw: 37cqi;
+  }
+  .stage-card .skl-copy {
+    padding-inline: 7cqi;
+  }
+  .stage-card .skl-word {
+    width: 44cqi;
+  }
+  .stage-card .skl-status {
+    font-size: 4cqi;
+  }
+  .stage-card .skl-ask {
+    margin-top: 3.4cqi;
+    font-size: 7.2cqi;
+  }
+  .stage-card .skl-tabs {
+    gap: 5cqi;
+    font-size: 4cqi;
+  }
+  .stage-card .skl-tab {
+    padding-bottom: 1.4cqi;
+  }
+}
+
+.stage-full .skl {
+  gap: 2.5rem;
+  padding-block: 3rem 2.5rem;
+  --pw: min(44cqi, 15rem);
+}
+.stage-full .skl-word {
+  width: clamp(13rem, 23.5cqi, 24rem);
+  margin-block: 1.5rem 1.25rem;
+}
+.stage-full .skl-status {
+  font-size: clamp(1rem, 1.32cqi, 1.25rem);
+}
+.stage-full .skl-ask {
+  max-width: 12.6em;
+  text-wrap: balance;
+  margin-top: clamp(1.75rem, 3.4cqi, 3.5rem);
+  font-size: clamp(1.75rem, 3.2cqi, 3.1rem);
+}
+.stage-full .skl-tabs {
+  gap: clamp(0.25rem, 2.4cqi, 2.5rem);
+  margin-top: 0.5rem;
+  font-size: clamp(0.9375rem, 1.18cqi, 1.125rem);
+}
+.stage-full .skl-tab {
+  min-height: 2.75rem;
+  padding: 0.5rem 0.6rem;
+}
+.stage-full .skl-note {
+  margin-top: 0.75rem;
+}
+@media (min-width: 64rem) {
+  .stage-full .skl {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: center;
+    min-height: min(46cqi, 100svh - var(--header-h), 46rem);
+    padding-block: 1.5rem;
+    /* On a short window the height decides. */
+    --pw: clamp(9rem, min(19cqi, 31svh), 18rem);
+  }
+  .stage-full .skl-kick {
+    margin-top: 0;
+  }
+}
+
+/* The opening: the name is wiped in, the question rises, the phones fan out. */
+.motion .skl-phone {
+  transition:
+    transform 1.1s var(--ease-arrive),
+    opacity 0.2s;
+}
+.motion .stage:not([data-on]) .skl-phone {
+  transform: translate(-50%, -36%) scale(0.8);
+  opacity: 0;
+}
+.motion .stage:not([data-on]) :is(.skl-word, .skl-status, .skl-ask) {
+  opacity: 0;
+}
+.motion .stage[data-on] .skl-word {
+  animation: skl-word 1.1s var(--ease-io) both;
+}
+.motion .stage[data-on] .skl-status {
+  animation: orx-up 0.8s var(--ease-arrive) 0.55s both;
+}
+.motion .stage[data-on] .skl-w > span {
+  animation: orx-line 0.9s var(--ease-arrive) calc(0.65s + var(--i) * 60ms) both;
+}
+.motion .stage[data-on] .skl-bead {
+  animation: skl-turn 26s linear infinite;
+}
+.motion .skl-line[data-run] {
+  animation: skl-fill 3.4s linear both;
+}
+@keyframes skl-word {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes skl-turn {
+  to {
+    rotate: 1turn;
+  }
+}
+@keyframes skl-fill {
+  from {
+    scale: 0 1;
+  }
+}
+
+/* ---------------------------------------------------------------- Pause */
+
+/* Off screen, covered by another preview, or paused by hand: everything rests
+   where it is and carries on from there. */
+.motion .stage[data-on]:not([data-live]) * {
+  animation-play-state: paused;
+}
+.hold {
+  position: absolute;
+  right: 0.6rem;
+  bottom: 0.6rem;
+  z-index: 3;
+  display: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  color: #f5f5f4;
+  cursor: pointer;
+}
+.hold-skalen {
+  color: #272040;
+}
+.motion .hold {
+  display: grid;
+}
+.hold > svg {
+  opacity: 0.7;
+  transition: opacity 0.2s;
+}
+.hold:hover > svg,
+.hold:focus-visible > svg {
+  opacity: 1;
+}
+
+@media print {
+  .orx-intro {
+    display: none !important;
+  }
+}

@@ -1,5 +1,6 @@
 // Case studies, each at /work/<slug>. Homepage order and previews are in home.ts.
 
+import type { StageName } from "@/components/Stage";
 import { socLab } from "./soc-lab";
 
 export type Step = { title: string; body: string };
@@ -78,6 +79,8 @@ export type Project = {
   // Silent explainer video, shown under the opening question. `title` is the
   // caption; `description` tells the same story to someone who can't see it.
   video?: { src: string; poster: string; title: string; description: string };
+  // A live, animated opening shown as a band under the title (Stage.tsx).
+  stage?: StageName;
   // Large image at the top of the case study.
   cover?: Shot & { caption: string };
   overview: { label: string; value: string }[];
@@ -99,39 +102,35 @@ export const projects: Project[] = [
       question: "What can a driver do with a photo of a dent?",
       answer:
         "On the site I built for Spray Artists Leicester, they can send it to the bodyshop on WhatsApp. Without a photo, they can call or describe the damage in a form.",
-      setting: "Client work, live on the web. The other two client sites are below.",
+      setting: "Client work, live on the web. The other four client sites are below.",
     },
     category: "Founder · Technology company",
     title: "Orvexa Labs",
     tags: ["Founder", "Client websites", "Product development", "Vercel"],
     summary:
-      "The technology company I founded. Orvexa Labs builds websites and digital products for businesses, offers AI integration and workflow automation, and is developing its own product, Skalen.",
+      "The technology company I founded. Orvexa Labs builds custom applications and websites, connects the tools a business already uses, automates repetitive tasks, and is developing its own product, Skalen.",
     cta: "Read the case study",
-    cover: {
-      src: "/images/work/orvexa/orvexa-labs.webp",
-      alt: "The Orvexa Labs homepage, headed 'We build what's next in technology.'",
-      caption: "orvexalab.tech — the company's own site.",
-      ...desktop,
-    },
+    stage: "orvexa",
     overview: [
       { label: "My role", value: "Founder" },
       {
         label: "Services offered",
-        value: "Web and mobile development, AI integration, business automation and custom software — plus AI workshops for teams",
+        value: "Business software, web and mobile development, AI integration, automation, technology consulting and cybersecurity",
       },
-      { label: "Own product", value: "Skalen — an AI-powered behaviour-change companion, in development" },
-      { label: "Client work", value: "Live sites for businesses in automotive repair, beauty and catering" },
+      { label: "Own product", value: "Skalen — a digital wellbeing product, in development" },
+      { label: "Client work", value: "Five live websites: two for car repair, and one each for beauty, catering and cleaning" },
       { label: "Based in", value: "UK · Cameroon" },
+      { label: "Works in", value: "English and French, remotely" },
       { label: "Website", value: "orvexalab.tech" },
     ],
-    methodologyTitle: "How Orvexa works",
+    methodologyTitle: "Six steps, and the client decides at each one",
     methodology: [
-      { title: "Discover", body: "Understand the business, its users, the problem and what success looks like." },
-      { title: "Strategise", body: "Decide whether the right answer is software, AI, automation — or a combination." },
-      { title: "Design", body: "Shape the experience, the workflow and the technical approach." },
-      { title: "Build", body: "Develop the product, integration or system." },
-      { title: "Deploy", body: "Launch it and fit it into the client's real environment." },
-      { title: "Improve", body: "Learn from how it's used and keep refining." },
+      { title: "Discover", body: "A free conversation about the organisation, its goals and constraints. It ends with a decision on whether to go further." },
+      { title: "Diagnose", body: "Look at the problem, the people involved and the systems already in place, then write down the findings and options." },
+      { title: "Design & validate", body: "Review designs, prototypes or architecture with the client before building, and agree a scope." },
+      { title: "Build & integrate", body: "Develop in increments the client can see, test and comment on." },
+      { title: "Deploy & enable", body: "Launch, move data where needed, document the system and train the people who will use it." },
+      { title: "Monitor & improve", body: "Optional ongoing support, under a separate agreement." },
     ],
     evidence: [],
     clients: [
@@ -202,6 +201,56 @@ export const projects: Project[] = [
           src: "/images/work/orvexa/miss-b-catering-phone.webp",
           alt: "The Miss B Catering site on a phone, showing the headline and the quote and menu buttons.",
           ...phone,
+        },
+      },
+      {
+        name: "JC Motor",
+        sector: "Independent garage",
+        location: "Leicester",
+        url: "https://jcmotors-lilac.vercel.app/",
+        brief: "An independent garage that needed to explain its services clearly and make it easy for drivers to get in touch.",
+        built: [
+          "A bold, dark single-page site covering six services, reviews and FAQs.",
+          "Calling the garage is one tap away from the header, the opening and the contact section.",
+          "An embedded Google map with a link for directions.",
+        ],
+        tech: ["HTML", "CSS", "JavaScript", "Vercel"],
+        desktop: {
+          src: "/images/work/orvexa/jc-motor.webp",
+          alt: "JC Motor homepage: 'Your trusted Leicester garage' in heavy white and orange capitals on black, with booking and call buttons.",
+          width: 1200,
+          height: 750,
+        },
+        phone: {
+          src: "/images/work/orvexa/jc-motor-phone.webp",
+          alt: "The JC Motor site on a phone, with full-width booking and call buttons.",
+          width: 520,
+          height: 1125,
+        },
+      },
+      {
+        name: "Massawa Cleaning Company",
+        sector: "Home & office cleaning",
+        location: "Ottawa, Canada",
+        url: "https://massawacleaning.vercel.app/",
+        brief: "A cleaning company whose customers needed to understand how it works before asking for a quote.",
+        built: [
+          "A four-step section that explains the process from first contact to finished clean.",
+          "Five services set out separately, from home and office cleaning to move-outs and post-construction.",
+          "Service areas around Ottawa with an embedded map, and click-to-call throughout.",
+        ],
+        tech: ["HTML", "CSS", "JavaScript", "Vercel"],
+        desktop: {
+          src: "/images/work/orvexa/massawa-cleaning.webp",
+          alt: "Massawa Cleaning homepage: 'Professional Cleaning Services in Ottawa You Can Trust' over a photo of a cleaner at work.",
+          width: 1200,
+          height: 750,
+        },
+        phone: {
+          src: "/images/work/orvexa/massawa-cleaning-phone.webp",
+          alt: "The Massawa Cleaning site on a phone, with quote and booking buttons.",
+          width: 520,
+          height: 1125,
         },
       },
     ],
@@ -471,55 +520,55 @@ export const projects: Project[] = [
   {
     slug: "skalen",
     opening: {
-      question: "What am I still trying to learn?",
+      question: "What if you paused before reopening an app?",
       answer:
-        "How an AI companion can support someone in a difficult moment while staying privacy-conscious. Skalen hasn't launched, so I don't have results to share yet.",
-      setting: "An Orvexa Labs product, in development.",
+        "Skalen is designed to help you notice when you reach for your phone out of habit, and protect time for what matters. It hasn't launched, so I don't have results to share yet.",
+      setting: "An Orvexa Labs product, in development. The screens above are design previews and may change.",
     },
     category: "Orvexa Labs product",
     title: "Skalen",
     status: "In development",
-    tags: ["AI", "Behaviour change", "Privacy-conscious"],
+    tags: ["Digital wellbeing", "Product design", "Designed with privacy in mind"],
     summary:
-      "An AI-powered behaviour-change companion that Orvexa Labs is developing — designed to help people understand their patterns, navigate difficult moments and regain control of their attention and habits.",
+      "A digital wellbeing product that Orvexa Labs is developing. It is designed to help people notice automatic phone habits and protect time for what matters to them.",
     cta: "See what's planned",
-    cover: {
-      src: "/images/work/skalen/skalen.webp",
-      alt: "The Skalen product card on orvexalab.tech, marked 'Currently in development' and 'Coming soon', listing its planned features.",
-      caption: "Skalen as currently presented on orvexalab.tech.",
-      width: 1200,
-      height: 720,
-    },
+    stage: "skalen",
     overview: [
       { label: "Status", value: "In development — not yet launched" },
       { label: "Built by", value: "Orvexa Labs" },
-      { label: "What it is", value: "An AI-powered behaviour-change companion" },
+      { label: "What it is", value: "A digital wellbeing product" },
+      { label: "What it isn't", value: "A medical or therapeutic product" },
       { label: "Results", value: "None to report yet — no launch, users or metrics" },
     ],
     methodology: [],
     evidence: [],
     sections: [
       {
-        title: "Documented features",
+        title: "What it is designed to do",
         items: [
-          "AI-powered coaching",
-          "Personalised behavioural insights",
-          "Daily check-ins",
-          "Journaling",
-          "In-the-moment support",
-          "Privacy-conscious architecture",
+          "Help people become aware of automatic habits.",
+          "Support focused, protected time.",
+          "Keep privacy in mind from the start.",
+        ],
+      },
+      {
+        title: "What the previews show",
+        items: [
+          "Today: time spent in the apps someone has chosen, how often they paused, and how long they focused.",
+          "A pause: when an app has been reopened several times in half an hour, Skalen asks whether to keep going. Leaving, continuing and switching the prompt off for the day are all one tap.",
+          "Focus: a timed session during which the chosen apps ask before they open.",
         ],
       },
       {
         title: "What I can say today",
         items: [
           "Skalen is in development and hasn't launched.",
-          "This page lists only the features Orvexa Labs has published — there are no launch dates, user numbers or results to report yet.",
+          "This page describes only what Orvexa Labs has published. There are no launch dates, user numbers or results to report yet.",
           "I'll write it up properly once there's something real to show.",
         ],
       },
     ],
-    links: [{ label: "Skalen on orvexalab.tech", href: "https://orvexalab.tech/" }],
+    links: [{ label: "Skalen on orvexalab.tech", href: "https://orvexalab.tech/en/products/" }],
   },
   {
     slug: "this-portfolio",

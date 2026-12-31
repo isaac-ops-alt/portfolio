@@ -2,6 +2,7 @@
 // canonical `projects` array, which drives the case-study routes and their
 // "Next project" links.
 
+import type { StageName } from "@/components/Stage";
 import { projects, type Project } from "./work";
 
 export type Preview = {
@@ -22,6 +23,8 @@ export type WorkItem = {
   question?: string;
   caption: string;
   preview?: Preview;
+  // A live, animated opening in place of a still preview.
+  stage?: StageName;
   // Also show the preview inside the list on small screens.
   inline?: boolean;
 };
@@ -30,6 +33,7 @@ export type WorkItem = {
 const flagshipSlug = "hybrid-cloud-soc-lab";
 
 // Selected first in the preview, so a visitor looking for a website sees one.
+// If the item after it is also a stage, the list moves on to it once by itself.
 export const defaultPreview = "orvexa-labs";
 
 const order: WorkItem[] = [
@@ -69,15 +73,10 @@ const order: WorkItem[] = [
     slug: "orvexa-labs",
     title: "Orvexa Labs",
     meta: ["Founder", "Client work"],
-    label: ["Spray Artists Leicester", "Client website"],
-    question: "What can a driver do with a photo of a dent?",
-    caption: "A driver with a dent can send photos, call the shop or describe the damage in a form.",
-    preview: {
-      src: "/images/work/orvexa/spray-artists.webp",
-      alt: "The Spray Artists Leicester homepage, with quote, call and WhatsApp buttons.",
-      width: 1440,
-      height: 900,
-    },
+    label: ["Orvexa Labs", "orvexalab.tech"],
+    question: "What would you like to simplify?",
+    caption: "My company builds software around how people work. Five client websites are live so far.",
+    stage: "orvexa",
     inline: true,
   },
   {
@@ -85,14 +84,10 @@ const order: WorkItem[] = [
     title: "Skalen",
     meta: ["Product", "In development"],
     label: ["Skalen", "In development"],
-    question: "What am I still trying to learn?",
-    caption: "How an AI companion can help in a difficult moment and stay privacy-conscious.",
-    preview: {
-      src: "/images/work/skalen/skalen.webp",
-      alt: "The Skalen product card on the Orvexa Labs site, marked as in development.",
-      width: 1200,
-      height: 720,
-    },
+    question: "What if you paused before reopening an app?",
+    caption: "Skalen is designed to help you notice when you reach for your phone out of habit.",
+    stage: "skalen",
+    inline: true,
   },
   {
     slug: "this-portfolio",
