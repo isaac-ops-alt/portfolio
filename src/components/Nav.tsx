@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { nav, secondaryNav, site } from "@/data/site";
 import { ArrowUpRight } from "./Icons";
-import { Mark } from "./ui";
+import { Mark, nth } from "./ui";
 
 const sectionIds = nav.map((item) => item.href.split("#")[1]);
 const city = site.location.split(",")[0];
@@ -117,7 +117,7 @@ function Header({ pathname }: { pathname: string }) {
         >
           <div className="flex min-w-0 items-center gap-3 lg:gap-5">
             <Link href="/" transitionTypes={back} aria-label={`${site.shortName}, home`} className="-m-1.5 shrink-0 p-1.5">
-              <Mark className="size-7 lg:size-8" />
+              <Mark className="spin-with-page size-7 lg:size-8" />
             </Link>
             {showName || !availability ? (
               <Link
@@ -144,7 +144,7 @@ function Header({ pathname }: { pathname: string }) {
                   href={item.href}
                   transitionTypes={back}
                   aria-current={active === sectionIds[i] ? "true" : undefined}
-                  className="block border-b-[1.5px] border-transparent py-2 font-semibold hover:border-current aria-[current]:border-current"
+                  className="nav-link block py-2 font-semibold"
                 >
                   {item.label}
                 </Link>
@@ -164,7 +164,8 @@ function Header({ pathname }: { pathname: string }) {
             <Link
               href="/#contact"
               transitionTypes={back}
-              className="hidden items-center gap-2.5 rounded-full bg-fg px-5 py-3 font-semibold text-bg transition-opacity hover:opacity-85 lg:inline-flex"
+              data-magnet
+              className="pill hidden items-center gap-2.5 rounded-full bg-fg px-5 py-3 font-semibold text-bg lg:inline-flex"
             >
               Contact <ArrowUpRight className="size-4" />
             </Link>
@@ -181,6 +182,7 @@ function Header({ pathname }: { pathname: string }) {
           </div>
         </nav>
       </div>
+      <span aria-hidden className="page-progress" />
 
       <div
         id="mobile-menu"
@@ -189,8 +191,8 @@ function Header({ pathname }: { pathname: string }) {
       >
         <div className="wrap flex min-h-full flex-col justify-between gap-10 py-8">
           <ul>
-            {[...nav, ...secondaryNav, { label: "Contact", href: "/#contact" }].map((item) => (
-              <li key={item.href} className="border-b border-line">
+            {[...nav, ...secondaryNav, { label: "Contact", href: "/#contact" }].map((item, i) => (
+              <li key={item.href} style={nth(i)} className="menu-item border-b border-line">
                 <Link
                   href={item.href}
                   transitionTypes={back}

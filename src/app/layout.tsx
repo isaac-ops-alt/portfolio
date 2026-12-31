@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Geist, Geist_Mono, Space_Grotesk } from "next/font/google";
 import Link from "next/link";
+import Motion from "@/components/Motion";
 import Nav from "@/components/Nav";
 import { ArrowUpRight } from "@/components/Icons";
 import { isExternal } from "@/components/ui";
@@ -56,6 +57,16 @@ export const viewport: Viewport = {
   themeColor: "#c1b4fa",
 };
 
+// Runs before the first paint. `motion` switches on every entrance; it is left
+// off for reduced motion, and taken away if the script that plays them hasn't
+// arrived after four seconds, so nothing can stay hidden.
+const prepare = `(function(d){
+d.classList.add("js");
+if(matchMedia("(prefers-reduced-motion: reduce)").matches||!("IntersectionObserver" in window))return;
+d.classList.add("motion");
+setTimeout(function(){"motionReady" in d.dataset||d.classList.remove("motion")},4000);
+})(document.documentElement)`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
@@ -67,7 +78,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} ${spaceGrotesk.variable} ${fraunces.variable} antialiased`}
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+        <script dangerouslySetInnerHTML={{ __html: prepare }} />
       </head>
       <body className="min-h-svh font-sans">
         <a
@@ -79,6 +90,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Nav />
         <main id="main">{children}</main>
         <Footer />
+        <Motion />
       </body>
     </html>
   );

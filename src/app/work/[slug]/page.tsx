@@ -4,9 +4,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Chapters from "@/components/Chapters";
 import { ArrowLeft } from "@/components/Icons";
+import LabVideo from "@/components/LabVideo";
 import NextProject from "@/components/NextProject";
 import SocDiagram from "@/components/SocDiagram";
-import { ArrowLink, Label, PageTransition, ProjectTitle } from "@/components/ui";
+import { ArrowLink, Label, nth, PageTransition, ProjectTitle, Rise } from "@/components/ui";
 import { getProject, projects, type ClientProject, type Project } from "@/data/work";
 
 export const dynamicParams = false;
@@ -53,7 +54,7 @@ export default async function CaseStudy(props: PageProps<"/work/[slug]">) {
     <PageTransition>
       <article>
         <header data-tone="lilac" className="tone-lilac">
-          <div className="wrap pb-14 pt-6 lg:pb-20 lg:pt-10">
+          <div className="page-head wrap pb-14 pt-6 lg:pb-20 lg:pt-10">
             <Link href="/#work" transitionTypes={["nav-back"]} className="link">
               <ArrowLeft className="size-5" />
               <span>All work</span>
@@ -94,37 +95,34 @@ export default async function CaseStudy(props: PageProps<"/work/[slug]">) {
           <div className="wrap">
             {opening && (
               <section aria-labelledby="question" className="grid gap-x-10 gap-y-6 py-16 lg:grid-cols-2 lg:py-24">
-                <h2 id="question" className="display text-4xl text-balance sm:text-6xl">
-                  {opening.question}
+                <h2 id="question" data-in className="display text-4xl leading-[1.04] text-balance sm:text-6xl sm:leading-[1.04]">
+                  <Rise text={opening.question} />
                 </h2>
-                <div className="lg:pt-2">
+                <div data-in="up" className="lg:pt-2">
                   <p className="max-w-[38rem] text-xl leading-relaxed">{opening.answer}</p>
                   <p className="mt-6 max-w-[38rem] border-t border-line pt-4 text-muted">{opening.setting}</p>
                 </div>
               </section>
             )}
 
-            {project.metrics && (
-              <section aria-label="The project in numbers" className="border-t border-line-strong pb-16 pt-6 lg:pb-24">
-                <dl className="grid grid-cols-2 gap-x-10 gap-y-10 lg:grid-cols-4">
-                  {project.metrics.map((m) => (
-                    <div key={m.label} className="flex flex-col-reverse justify-end">
-                      <dt className="mt-3 max-w-[15rem] leading-snug text-muted">{m.label}</dt>
-                      <dd className="display text-[clamp(2.75rem,6vw,5.5rem)] whitespace-nowrap">{m.value}</dd>
-                    </div>
-                  ))}
-                </dl>
+            {project.video && (
+              <section aria-label="Explainer video" data-in="up" className="pb-16 lg:pb-24">
+                <LabVideo video={project.video} />
               </section>
             )}
 
-            {project.video && (
-              <section aria-label="Explainer video" className="pb-16 lg:pb-24">
-                <video controls preload="none" poster={project.video.poster} title={project.video.title} className="w-full bg-ink">
-                  <source src={project.video.src} />
-                  {project.video.captions && (
-                    <track kind="captions" src={project.video.captions} srcLang="en" label="English" default />
-                  )}
-                </video>
+            {project.metrics && (
+              <section aria-label="The project in numbers" className="border-t border-line-strong pb-16 pt-6 lg:pb-24">
+                <dl data-in="group" className="grid grid-cols-2 gap-x-10 gap-y-10 lg:grid-cols-4">
+                  {project.metrics.map((m, i) => (
+                    <div key={m.label} style={nth(i)} className="flex flex-col-reverse justify-end">
+                      <dt className="mt-3 max-w-[15rem] leading-snug text-muted">{m.label}</dt>
+                      <dd data-count className="display text-[clamp(2.75rem,6vw,5.5rem)] whitespace-nowrap tabular-nums">
+                        {m.value}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
               </section>
             )}
 
@@ -136,14 +134,16 @@ export default async function CaseStudy(props: PageProps<"/work/[slug]">) {
 
             {project.cover && (
               <figure className="pb-16 lg:pb-24">
-                <Image
-                  src={project.cover.src}
-                  alt={project.cover.alt}
-                  width={project.cover.width}
-                  height={project.cover.height}
-                  sizes="(min-width: 1600px) 1472px, 94vw"
-                  className="h-auto w-full"
-                />
+                <div data-in="wipe">
+                  <Image
+                    src={project.cover.src}
+                    alt={project.cover.alt}
+                    width={project.cover.width}
+                    height={project.cover.height}
+                    sizes="(min-width: 1600px) 1472px, 94vw"
+                    className="h-auto w-full"
+                  />
+                </div>
                 <figcaption className="mt-4 text-muted">{project.cover.caption}</figcaption>
               </figure>
             )}
@@ -151,7 +151,11 @@ export default async function CaseStudy(props: PageProps<"/work/[slug]">) {
             <Split id="overview" title="Overview">
               <dl>
                 {project.overview.map((o) => (
-                  <div key={o.label} className="grid gap-x-6 gap-y-1 border-t border-line py-4 first:border-t-0 first:pt-0 sm:grid-cols-[11rem_1fr]">
+                  <div
+                    key={o.label}
+                    data-in="step"
+                    className="rule grid gap-x-6 gap-y-1 py-4 first:pt-0 first:before:hidden sm:grid-cols-[11rem_1fr]"
+                  >
                     <dt className="font-semibold">{o.label}</dt>
                     <dd className="leading-relaxed text-muted">{o.value}</dd>
                   </div>
@@ -170,7 +174,7 @@ export default async function CaseStudy(props: PageProps<"/work/[slug]">) {
                 <Split id="method" title={project.methodologyTitle ?? "Methodology"}>
                   <ol>
                     {project.methodology.map((s, n) => (
-                      <li key={s.title} className="grid grid-cols-[3rem_1fr] border-t border-line py-5 first:border-t-0 first:pt-0">
+                      <li key={s.title} data-in="step" className="rule grid grid-cols-[3rem_1fr] py-5 first:pt-0 first:before:hidden">
                         <span className="label pt-1 text-accent">{String(n + 1).padStart(2, "0")}</span>
                         <div className="max-w-[38rem]">
                           <h3 className="font-display text-xl font-bold tracking-tight">{s.title}</h3>
@@ -194,7 +198,11 @@ export default async function CaseStudy(props: PageProps<"/work/[slug]">) {
               <Split key={s.title} title={s.title}>
                 <ul className="space-y-4">
                   {s.items.map((item) => (
-                    <li key={item} className="max-w-[40rem] border-t border-line pt-4 text-lg leading-relaxed first:border-t-0 first:pt-0">
+                    <li
+                      key={item}
+                      data-in="step"
+                      className="rule max-w-[40rem] pt-4 text-lg leading-relaxed first:pt-0 first:before:hidden"
+                    >
                       {item}
                     </li>
                   ))}
@@ -213,8 +221,8 @@ export default async function CaseStudy(props: PageProps<"/work/[slug]">) {
 function Split({ id, title, children }: { id?: string; title: string; children: React.ReactNode }) {
   return (
     <section className="grid gap-x-10 gap-y-8 border-t border-line-strong py-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] lg:py-20">
-      <h2 id={id} className="display max-w-md text-3xl text-balance lg:text-4xl">
-        {title}
+      <h2 id={id} data-in className="display max-w-md text-3xl leading-[1.05] text-balance lg:text-4xl lg:leading-[1.05]">
+        <Rise text={title} />
       </h2>
       <div className="min-w-0">{children}</div>
     </section>
@@ -224,20 +232,22 @@ function Split({ id, title, children }: { id?: string; title: string; children: 
 function Evidence({ items }: { items: Project["evidence"] }) {
   return (
     <section aria-labelledby="evidence" className="border-t border-line-strong py-14 lg:py-20">
-      <h2 id="evidence" className="display text-3xl lg:text-4xl">
-        Evidence
+      <h2 id="evidence" data-in className="display text-3xl lg:text-4xl">
+        <Rise text="Evidence" />
       </h2>
       <div className="mt-10 grid gap-x-10 gap-y-12 md:grid-cols-2">
-        {items.map((e) => (
+        {items.map((e, i) => (
           <figure key={e.src}>
-            <Image
-              src={e.src}
-              alt={e.caption}
-              width={e.width}
-              height={e.height}
-              sizes="(min-width: 768px) 46vw, 94vw"
-              className="h-auto w-full border border-line"
-            />
+            <div data-in="wipe" style={nth(i % 2)}>
+              <Image
+                src={e.src}
+                alt={e.caption}
+                width={e.width}
+                height={e.height}
+                sizes="(min-width: 768px) 46vw, 94vw"
+                className="h-auto w-full border border-line"
+              />
+            </div>
             <figcaption className="mt-3 max-w-[38rem] text-muted">{e.caption}</figcaption>
           </figure>
         ))}
@@ -253,8 +263,8 @@ function ClientWork({ clients }: { clients: ClientProject[] }) {
     <section aria-labelledby="clients" data-tone="paper" className="tone-paper">
       <div className="wrap">
         <div className="border-t border-line-strong pb-8 pt-14 lg:pt-20">
-          <h2 id="clients" className="display text-4xl sm:text-6xl">
-            Client work
+          <h2 id="clients" data-in className="display text-4xl sm:text-6xl">
+            <Rise text="Client work" />
           </h2>
           <p className="mt-5 max-w-2xl text-xl leading-relaxed text-muted">
             Sites built through Orvexa Labs: what each business needed, and what I built.
@@ -264,24 +274,28 @@ function ClientWork({ clients }: { clients: ClientProject[] }) {
           {clients.map((c) => (
             <li key={c.name} className="grid gap-x-10 gap-y-8 border-t border-line py-12 lg:grid-cols-[minmax(0,8fr)_minmax(0,5fr)] lg:py-16">
               <div className="grid grid-cols-[1fr_22%] items-end gap-3 self-start sm:gap-5">
-                <Image
-                  src={c.desktop.src}
-                  alt={c.desktop.alt}
-                  width={c.desktop.width}
-                  height={c.desktop.height}
-                  sizes="(min-width: 1024px) 46vw, 74vw"
-                  className="h-auto w-full"
-                />
-                <Image
-                  src={c.phone.src}
-                  alt={c.phone.alt}
-                  width={c.phone.width}
-                  height={c.phone.height}
-                  sizes="(min-width: 1024px) 14vw, 20vw"
-                  className="h-auto w-full"
-                />
+                <div data-in="wipe">
+                  <Image
+                    src={c.desktop.src}
+                    alt={c.desktop.alt}
+                    width={c.desktop.width}
+                    height={c.desktop.height}
+                    sizes="(min-width: 1024px) 46vw, 74vw"
+                    className="h-auto w-full"
+                  />
+                </div>
+                <div data-in="wipe" style={nth(3)} className="float">
+                  <Image
+                    src={c.phone.src}
+                    alt={c.phone.alt}
+                    width={c.phone.width}
+                    height={c.phone.height}
+                    sizes="(min-width: 1024px) 14vw, 20vw"
+                    className="h-auto w-full"
+                  />
+                </div>
               </div>
-              <div>
+              <div data-in="up">
                 <Label parts={[c.sector, c.location]} className="text-accent" />
                 <h3 className="display mt-3 text-3xl">{c.name}</h3>
                 <p className="mt-4 text-lg leading-relaxed">{c.brief}</p>

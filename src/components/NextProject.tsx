@@ -17,7 +17,7 @@ export default function NextProject({ slug, title }: { slug: string; title: stri
       href={`/work/${slug}`}
       transitionTypes={["nav-forward"]}
       onClick={() => setArmed(true)}
-      className="tone-ink flex items-end justify-between gap-6 p-6 transition-colors sm:p-10"
+      className="next-project tone-ink flex items-end justify-between gap-6 p-6 sm:p-10"
     >
       <span className="block">
         <span className="label block text-accent">Next project</span>

@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import type { Photo } from "@/data/profile";
 import { ArrowLeft, ArrowRight, Close, Expand } from "./Icons";
+import { nth } from "./ui";
 
 // Which photos appear in the grid, how much space each takes, and where to
 // focus the crop. Every photo, shown or not, is reachable in the lightbox.
@@ -82,7 +83,7 @@ export default function Gallery({ photos, label, tiles }: { photos: Photo[]; lab
           const p = photos[t.index];
           const showsMore = n === tiles.length - 1 && hidden > 0;
           return (
-            <li key={p.src} className={t.className}>
+            <li key={p.src} data-in="wipe" style={nth(n)} className={t.className}>
               <button
                 type="button"
                 onClick={(e) => open(t.index, e.currentTarget)}
@@ -95,7 +96,7 @@ export default function Gallery({ photos, label, tiles }: { photos: Photo[]; lab
                   fill
                   sizes={t.sizes}
                   style={{ objectPosition: t.pos ?? "50% 50%" }}
-                  className="object-cover"
+                  className="zoom object-cover"
                 />
                 {showsMore ? (
                   <span className="absolute inset-0 grid place-items-center bg-ink/75 font-mono text-sm text-paper">

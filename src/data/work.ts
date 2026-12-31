@@ -75,9 +75,9 @@ export type Project = {
   // Name of a diagram component to draw near the top (see app/work/[slug]).
   diagram?: "soc-lab";
   chapters?: Chapter[];
-  // Explainer video. Leave it out and nothing is rendered. To add one later:
-  // video: { src: "/video/soc-lab.mp4", poster: "/video/soc-lab.jpg", title: "…", captions: "/video/soc-lab.vtt" }
-  video?: { src: string; title: string; poster?: string; captions?: string };
+  // Silent explainer video, shown under the opening question. `title` is the
+  // caption; `description` tells the same story to someone who can't see it.
+  video?: { src: string; poster: string; title: string; description: string };
   // Large image at the top of the case study.
   cover?: Shot & { caption: string };
   overview: { label: string; value: string }[];

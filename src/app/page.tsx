@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import DetectionDemo from "@/components/DetectionDemo";
 import Gallery from "@/components/Gallery";
 import { ArrowRight, ArrowUpRight } from "@/components/Icons";
-import { ArrowLink, Label, Mark, PageTransition, ProjectTitle, Turn } from "@/components/ui";
+import { ArrowLink, Frame, Label, Mark, nth, PageTransition, ProjectTitle, Rise, Turn } from "@/components/ui";
+import Wave from "@/components/Wave";
 import WorkIndex from "@/components/WorkIndex";
 import { defaultPreview, flagship, workIndex } from "@/data/home";
 import { fieldNumber, getNote, notes, readingTime } from "@/data/notes";
@@ -54,6 +56,7 @@ export default function Home() {
         <Work />
         <Notes />
         <Events />
+        <Ticker />
         <Experience />
         <Tools />
         <About />
@@ -71,15 +74,17 @@ function Story() {
     <div className="story">
       <section className="opening" aria-label="Introduction" data-tone="story">
         <div className="s-name" data-tone="story">
-          <h1 className="display masthead">{site.shortName}</h1>
+          <h1 className="display masthead">
+            <Wave text={site.shortName} />
+          </h1>
         </div>
 
         <div className="s-intro">
           <Label parts={["Cyber security", "Software"]} className="lg:pt-6" />
           <p className="display mt-5 text-[2rem] leading-[1.15] sm:text-4xl sm:leading-[1.15] lg:mt-7 lg:text-[clamp(1.9rem,2.9vw,2.9rem)] lg:leading-[1.2]">
-            {site.headline.map((line) => (
+            {site.headline.map((line, i) => (
               <span key={line} className="block">
-                {line}
+                <Rise text={line} from={i * 3} />
               </span>
             ))}
           </p>
@@ -142,11 +147,11 @@ function Story() {
             parts={[...(inventoryNote ? [`Field note ${fieldNumber(inventoryNote)}`] : []), "Douala to London"]}
             className="text-accent lg:pt-2"
           />
-          <h2 id="inventory-title" className="display mt-7 text-5xl leading-[1.12] sm:text-7xl sm:leading-[1.12] lg:mt-10 lg:text-[clamp(4rem,7.8vw,7.6rem)] lg:leading-[1.08]">
-            I thought it <br />
+          <h2 id="inventory-title" data-in className="display mt-7 text-5xl leading-[1.12] sm:text-7xl sm:leading-[1.12] lg:mt-10 lg:text-[clamp(4rem,7.8vw,7.6rem)] lg:leading-[1.08]">
+            <Rise text="I thought it" /> <br />
             <Turn>was admin.</Turn>
           </h2>
-          <div className="mt-12 max-w-[42rem] space-y-6 text-lg leading-normal sm:text-xl lg:mt-16 xl:text-[1.4rem] xl:leading-[1.45]">
+          <div data-in="up" className="mt-12 max-w-[42rem] space-y-6 text-lg leading-normal sm:text-xl lg:mt-16 xl:text-[1.4rem] xl:leading-[1.45]">
             <p>
               At the Port Authority of Douala, I installed GLPI on staff computers so the team could track equipment and
               support requests.
@@ -161,10 +166,10 @@ function Story() {
         <div className="s-question tone-ink flex flex-col p-6 lg:p-8">
           <div className="flex items-start justify-between text-accent">
             <Label parts={["The question"]} />
-            <Mark className="size-9 lg:size-11" />
+            <Mark className="spin-with-page size-9 lg:size-11" />
           </div>
-          <p className="display mt-8 text-[2.1rem] leading-[1.2] lg:mt-12 lg:text-[clamp(2.4rem,4.5vw,4.4rem)] lg:leading-[1.14]">
-            How do you patch a machine <Turn>nobody</Turn> knows is there?
+          <p data-in className="display mt-8 text-[2.1rem] leading-[1.2] lg:mt-12 lg:text-[clamp(2.4rem,4.5vw,4.4rem)] lg:leading-[1.14]">
+            <Rise text="How do you patch a machine" /> <Turn>nobody</Turn> <Rise text="knows is there?" from={7} />
           </p>
           <p className="label mt-10 border-b border-line pb-6 text-accent lg:mt-auto lg:pt-10">Asset inventory</p>
         </div>
@@ -184,10 +189,12 @@ function Story() {
   );
 }
 
-function Heading({ children, aside }: { children: React.ReactNode; aside?: React.ReactNode }) {
+function Heading({ children, aside }: { children: string; aside?: React.ReactNode }) {
   return (
-    <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4 border-b border-line-strong pb-8 lg:pb-11">
-      <h2 className="display text-5xl sm:text-7xl lg:text-[clamp(4.5rem,7vw,7rem)]">{children}</h2>
+    <div data-in className="rule rule-strong rule-end flex flex-wrap items-end justify-between gap-x-10 gap-y-4 pb-8 lg:pb-11">
+      <h2 className="display text-5xl sm:text-7xl lg:text-[clamp(4.5rem,7vw,7rem)]">
+        <Rise text={children} />
+      </h2>
       {aside}
     </div>
   );
@@ -218,11 +225,11 @@ function Flagship() {
   const github = p.links?.find((l) => l.href.includes("github.com"));
   return (
     <article className="tone-lilac my-5 grid gap-x-12 gap-y-10 p-5 sm:p-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:p-10">
-      <div>
+      <div data-in="up">
         <Label parts={["01", p.category, p.status, p.period].filter(Boolean)} />
         <h3 className="mt-6 lg:mt-10">
           <Link href={href} transitionTypes={["nav-forward"]}>
-            <ProjectTitle slug={p.slug} className="display w-fit text-[2.6rem] text-balance sm:text-6xl lg:text-7xl">
+            <ProjectTitle slug={p.slug} className="display max-w-[6em] text-[2.6rem] text-balance sm:text-6xl lg:text-7xl">
               {p.title}
             </ProjectTitle>
           </Link>
@@ -239,14 +246,30 @@ function Flagship() {
         </div>
       </div>
       {p.metrics && (
-        <dl className="grid content-end gap-x-6 gap-y-7 self-stretch border-t border-line-strong pt-7 sm:grid-cols-2 lg:grid-cols-1 lg:gap-y-0 lg:border-t-0 lg:pt-0">
-          {p.metrics.map((m) => (
-            <div key={m.label} className="flex items-baseline gap-5 lg:border-t lg:border-line lg:py-4">
-              <dd className="display order-first w-32 shrink-0 text-[2.6rem] whitespace-nowrap lg:w-40 lg:text-5xl">{m.value}</dd>
+        <dl
+          data-in="group"
+          className="grid content-end gap-x-6 gap-y-7 self-stretch border-t border-line-strong pt-7 sm:grid-cols-2 lg:grid-cols-1 lg:gap-y-0 lg:border-t-0 lg:pt-0"
+        >
+          {p.metrics.map((m, i) => (
+            <div key={m.label} style={nth(i)} className="flex items-baseline gap-5 lg:border-t lg:border-line lg:py-4">
+              <dd
+                data-count
+                className="display order-first w-32 shrink-0 text-[2.6rem] whitespace-nowrap tabular-nums lg:w-40 lg:text-5xl"
+              >
+                {m.value}
+              </dd>
               <dt className="leading-snug">{m.label}</dt>
             </div>
           ))}
         </dl>
+      )}
+      {p.diagram === "soc-lab" && (
+        <section aria-labelledby="demo-title" className="lg:col-span-2">
+          <h4 id="demo-title" data-in className="display mb-6 text-3xl leading-[1.05] text-balance sm:text-4xl sm:leading-[1.05]">
+            <Rise text="Ten failed logins. Watch what one rule changes." />
+          </h4>
+          <DetectionDemo />
+        </section>
       )}
     </article>
   );
@@ -256,7 +279,7 @@ function Notes() {
   const f = featuredEvent;
   const reading = f.photos.find((p) => p.src.endsWith("/reading.webp"));
   return (
-    <section id="notes" data-tone="ink" className="tone-ink py-12 lg:py-14">
+    <section id="notes" data-tone="ink" className="tone-ink widen py-12 lg:py-14">
       <div className="wrap">
         <div className="flex flex-wrap justify-between gap-x-10 gap-y-1 border-b border-line pb-7">
           <Label
@@ -275,8 +298,8 @@ function Notes() {
 
         <div className="grid gap-x-10 gap-y-12 pt-10 lg:grid-cols-[minmax(0,732fr)_minmax(0,457fr)]">
           <div>
-            <h2 className="display text-[clamp(2.2rem,11.4vw,2.7rem)] leading-[1.1] sm:text-7xl sm:leading-[1.08] lg:text-[clamp(4rem,6.7vw,6.8rem)]">
-              I went for a talk about search.
+            <h2 data-in className="display text-[clamp(2.2rem,11.4vw,2.7rem)] leading-[1.1] sm:text-7xl sm:leading-[1.08] lg:text-[clamp(4rem,6.7vw,6.8rem)]">
+              <Rise text="I went for a talk about search." />
               <span className="mt-[0.2em] block font-normal text-accent">
                 <Turn plain>
                   I left with a <br />
@@ -295,7 +318,7 @@ function Notes() {
           </div>
           {reading && (
             <figure>
-              <div className="relative aspect-[457/597] overflow-hidden">
+              <Frame className="relative aspect-[457/597]">
                 <Image
                   src={reading.src}
                   alt={reading.alt}
@@ -303,7 +326,7 @@ function Notes() {
                   sizes="(min-width: 1024px) 37vw, 92vw"
                   className="object-cover object-[50%_60%]"
                 />
-              </div>
+              </Frame>
               <figcaption>
                 <Label parts={["Further reading", "Natural Language and Search"]} className="mt-5 text-accent" />
               </figcaption>
@@ -314,7 +337,7 @@ function Notes() {
         <h3 className="mt-16 text-lg font-semibold lg:mt-20">All field notes</h3>
         <ul className="mt-5 border-b border-line">
           {notes.map((n) => (
-            <li key={n.slug} className="border-t border-line">
+            <li key={n.slug} data-in="step" className="rule fill">
               <Link
                 href={`/notes/${n.slug}`}
                 transitionTypes={["nav-forward"]}
@@ -323,7 +346,7 @@ function Notes() {
                 <span className="label text-muted">
                   <time dateTime={n.dateTime}>{n.date}</time>
                 </span>
-                <span className="font-display text-xl font-bold leading-snug tracking-tight group-hover:text-accent sm:text-2xl">
+                <span className="font-display text-xl font-bold leading-snug tracking-tight sm:text-2xl">
                   {n.title}
                 </span>
                 <span className="label flex items-center gap-3 text-muted">
@@ -354,12 +377,14 @@ function Events() {
               ]}
               className="text-accent"
             />
-            <h2 className="display mt-5 text-4xl text-balance sm:text-6xl">{f.name}</h2>
+            <h2 data-in className="display mt-5 text-4xl leading-[1.04] text-balance sm:text-6xl sm:leading-[1.04]">
+              <Rise text={f.name} />
+            </h2>
             <p className="mt-3 text-muted">{f.supporters}</p>
             <p className="mt-6 max-w-[38rem] text-lg leading-relaxed">{f.summary}</p>
             <ul aria-label="Talks" className="mt-7 max-w-[38rem] border-b border-line">
               {f.talks.map((t) => (
-                <li key={t.title} className="border-t border-line py-4">
+                <li key={t.title} data-in="step" className="rule py-4">
                   <p className="font-semibold leading-snug">“{t.title}”</p>
                   <p className="mt-1 text-muted">
                     {t.speaker}, {t.org}
@@ -369,7 +394,9 @@ function Events() {
             </ul>
             <figure className="mt-8 max-w-[38rem]">
               <figcaption className="text-muted">What I asked in the Q&amp;A</figcaption>
-              <blockquote className="mt-2 font-display text-2xl font-bold leading-snug tracking-tight">“{f.question}”</blockquote>
+              <blockquote className="mt-2 font-display text-2xl font-bold leading-snug tracking-tight">
+                <span className="marker">“{f.question}”</span>
+              </blockquote>
             </figure>
             <p className="mt-6 max-w-[38rem] leading-relaxed text-muted">{f.conversations}</p>
           </div>
@@ -387,9 +414,9 @@ function Events() {
 
         <h3 className="mt-16 border-t border-line-strong pt-5 text-lg font-semibold lg:mt-20">Earlier events</h3>
         <ul className="mt-6 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-          {events.map((e) => (
-            <li key={e.name}>
-              <div className="relative aspect-square overflow-hidden bg-lilac">
+          {events.map((e, i) => (
+            <li key={e.name} data-in="wipe" style={nth(i)}>
+              <div className="frame relative aspect-square bg-lilac">
                 {/* The Agentic AI London photo closes the page, so it isn't repeated here. */}
                 {e.image && e.image !== contactPhoto ? (
                   <Image
@@ -437,7 +464,11 @@ function Roles({ label, items }: { label: string; items: Role[] }) {
       <h3 className="pt-6 text-lg font-semibold">{label}</h3>
       <ol>
         {items.map((r, i) => (
-          <li key={r.title} className={`grid gap-x-10 gap-y-2 py-6 sm:grid-cols-[1fr_12rem] ${i ? "border-t border-line" : ""}`}>
+          <li
+            key={r.title}
+            data-in="step"
+            className={`rule grid gap-x-10 gap-y-2 py-6 sm:grid-cols-[1fr_12rem] ${i ? "" : "before:hidden"}`}
+          >
             <div>
               <h4 className="font-display text-2xl font-bold leading-tight tracking-tight">{r.title}</h4>
               <p className="mt-1 text-lg">{r.org}</p>
@@ -456,12 +487,15 @@ function Tools() {
   return (
     <section id="stack" data-tone="paper" className="tone-paper pb-20 pt-16 lg:pb-28 lg:pt-24">
       <div className="wrap">
-        <h2 className="display max-w-[18ch] text-4xl text-balance sm:text-6xl">Tools, and where I used them.</h2>
+        <h2 data-in className="display max-w-[18ch] text-4xl leading-[1.04] text-balance sm:text-6xl sm:leading-[1.04]">
+          <Rise text="Tools, and where I used them." />
+        </h2>
         <ul className="mt-10 border-b border-line-strong lg:mt-14">
           {toolEvidence.map((t) => (
             <li
               key={t.tools.join()}
-              className="grid gap-x-10 gap-y-1 border-t border-line py-5 lg:grid-cols-[minmax(0,321fr)_minmax(0,434fr)_minmax(0,361fr)] lg:items-baseline"
+              data-in="step"
+              className="rule fill grid gap-x-10 gap-y-1 py-5 lg:grid-cols-[minmax(0,321fr)_minmax(0,434fr)_minmax(0,361fr)] lg:items-baseline"
             >
               <h3 className="font-display text-xl font-bold leading-snug tracking-tight">{t.tools.join(", ")}</h3>
               <p className="text-lg leading-snug">{t.used}</p>
@@ -472,9 +506,9 @@ function Tools() {
           ))}
         </ul>
         <h3 className="mt-12 text-lg font-semibold">Also in my toolkit</h3>
-        <dl className="mt-4 grid gap-x-10 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
-          {stack.map((g) => (
-            <div key={g.group}>
+        <dl data-in="group" className="mt-4 grid gap-x-10 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
+          {stack.map((g, i) => (
+            <div key={g.group} style={nth(i)}>
               <dt className="font-semibold text-muted">{g.group}</dt>
               <dd className="mt-1 leading-relaxed">{g.items.filter((i) => !shown.has(i)).join(", ")}</dd>
             </div>
@@ -490,26 +524,62 @@ function About() {
     <section id="about" data-tone="paper" className="tone-paper pb-20 lg:pb-28">
       <div className="wrap">
         <div className="grid gap-x-10 gap-y-8 border-t border-line-strong pt-12 lg:grid-cols-2 lg:pt-16">
-          <h2 className="display text-5xl text-balance sm:text-7xl">More than the terminal.</h2>
+          <h2 data-in className="display text-5xl text-balance sm:text-7xl lg:sticky lg:top-32 lg:self-start">
+            <Rise text="More than the terminal." />
+          </h2>
           <div className="max-w-[40rem] space-y-5 text-lg leading-relaxed lg:text-xl lg:leading-relaxed">
             <p>
-              I&apos;m {site.name}, a founder and a cyber security student, and I don&apos;t treat those as separate
-              tracks. At Orvexa Labs I turn a client&apos;s brief into a working website: scoping it, designing it,
-              building it and putting it live. In my degree and my own labs, I take systems apart to see how they fail.
+              <span className="inked">
+                I&apos;m {site.name}, a founder and a cyber security student, and I don&apos;t treat those as separate
+                tracks. At Orvexa Labs I turn a client&apos;s brief into a working website: scoping it, designing it,
+                building it and putting it live. In my degree and my own labs, I take systems apart to see how they
+                fail.
+              </span>
             </p>
             <p>
-              Building shows me how software is really put together. Security teaches me to ask what happens when someone
-              uses it in a way nobody intended. Lately that question has followed me into AI and search infrastructure,
-              which is how I ended up at a London meetup asking where a search pipeline&apos;s attack surface is.
+              <span className="inked">
+                Building shows me how software is really put together. Security teaches me to ask what happens when
+                someone uses it in a way nobody intended. Lately that question has followed me into AI and search
+                infrastructure, which is how I ended up at a London meetup asking where a search pipeline&apos;s attack
+                surface is.
+              </span>
             </p>
             <p>
-              Away from the screen I train, read, and keep putting myself in rooms where I&apos;m not the most experienced
-              person there. It&apos;s the fastest way I know to get better.
+              <span className="inked">
+                Away from the screen I train, read, and keep putting myself in rooms where I&apos;m not the most
+                experienced person there. It&apos;s the fastest way I know to get better.
+              </span>
             </p>
           </div>
         </div>
       </div>
     </section>
+  );
+}
+
+// The two sentences again, at full size, pulled past each other by the scroll.
+// Decorative: the opening already says them.
+function Ticker() {
+  const [build, study] = site.headline;
+  const words = study.split(" ");
+  const end = words.pop();
+  return (
+    <div aria-hidden data-tone="lilac" className="ticker tone-lilac display">
+      <p>
+        {Array.from({ length: 4 }, (_, i) => (
+          <span key={i}>
+            {build} <Mark className="spin-with-page" />
+          </span>
+        ))}
+      </p>
+      <p>
+        {Array.from({ length: 4 }, (_, i) => (
+          <span key={i}>
+            {words.join(" ")} <Turn plain>{end}</Turn> <Mark className="spin-with-page" />
+          </span>
+        ))}
+      </p>
+    </div>
   );
 }
 
@@ -528,21 +598,23 @@ function Contact() {
     <section id="contact" data-tone="lilac" className="tone-lilac pb-14 pt-12 lg:pt-10">
       <div className="wrap grid gap-x-10 gap-y-12 lg:grid-cols-[minmax(0,725fr)_minmax(0,464fr)]">
         <div>
-          <h2 className="display text-[clamp(4rem,11.4vw,11.5rem)] whitespace-nowrap">Let&apos;s talk.</h2>
+          <h2 data-in className="display closing text-[clamp(4rem,11.4vw,11.5rem)] whitespace-nowrap">
+            <Wave text="Let’s talk." />
+          </h2>
           <p className="mt-8 max-w-[34rem] text-xl leading-snug lg:mt-14 lg:text-2xl lg:leading-snug">
             I&apos;m based in {site.location.split(",")[0]} and open to cyber security internships and technical
             collaborations.
           </p>
-          <ul className="mt-8 space-y-2 text-xl lg:mt-14">
-            {contactOptions.map((o) => (
-              <li key={o.label}>
+          <ul data-in="group" className="mt-8 space-y-2 text-xl lg:mt-14">
+            {contactOptions.map((o, i) => (
+              <li key={o.label} style={nth(i)}>
                 <ArrowLink href={o.href}>{o.label}</ArrowLink>
               </li>
             ))}
           </ul>
         </div>
         <figure>
-          <div className="relative aspect-[464/509] overflow-hidden">
+          <Frame className="relative aspect-[464/509]">
             <Image
               src={contactPhoto}
               alt={`${site.shortName} standing beside an event banner at Agentic AI London`}
@@ -550,7 +622,7 @@ function Contact() {
               sizes="(min-width: 1024px) 37vw, 92vw"
               className="object-cover object-[50%_30%]"
             />
-          </div>
+          </Frame>
           <figcaption>
             <Label parts={["Agentic AI London", "Vorboss"]} className="mt-4" />
           </figcaption>

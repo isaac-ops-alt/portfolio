@@ -1,17 +1,19 @@
 import Link from "next/link";
-import { Fragment, ViewTransition, type ReactNode } from "react";
+import { Fragment, ViewTransition, type CSSProperties, type ReactNode } from "react";
 import { ArrowRight, ArrowUpRight } from "./Icons";
 
 export const isExternal = (href: string) => href.startsWith("http");
 const newTab = { target: "_blank", rel: "noopener noreferrer" } as const;
 
-// Fades one page out and the next in for links tagged `nav-forward` or
-// `nav-back`. Untagged navigations (browser back/forward) just swap.
-const directional = { "nav-forward": "nav-forward", "nav-back": "nav-back", default: "none" };
+// Pages stack like sheets of paper: `nav-forward` lays the next one on top,
+// `nav-back` slides it away again. Untagged navigations (browser back/forward)
+// just swap.
+const entering = { "nav-forward": "sheet-on", "nav-back": "sheet-under", default: "none" };
+const leaving = { "nav-forward": "sheet-under", "nav-back": "sheet-off", default: "none" };
 
 export function PageTransition({ children }: { children: ReactNode }) {
   return (
-    <ViewTransition enter={directional} exit={directional} default="none">
+    <ViewTransition enter={entering} exit={leaving} default="none">
       {children}
     </ViewTransition>
   );
@@ -39,6 +41,32 @@ export function Label({ parts, className = "" }: { parts: ReactNode[]; className
         </Fragment>
       ))}
     </p>
+  );
+}
+
+// Order within a staggered group; see [data-in] in globals.css.
+export const nth = (i: number) => ({ "--i": i }) as CSSProperties;
+
+// Words that rise from behind their baseline when the nearest [data-in]
+// ancestor is reached. `from` continues the order from an earlier line.
+export function Rise({ text, from = 0 }: { text: string; from?: number }) {
+  return text.split(" ").map((word, i) => (
+    <Fragment key={i}>
+      {i > 0 && " "}
+      <span className="word">
+        <span style={nth(from + i)}>{word}</span>
+      </span>
+    </Fragment>
+  ));
+}
+
+// A photograph in a frame: unmasked when reached, then drifting slightly
+// slower than the page.
+export function Frame({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return (
+    <div data-in="wipe" className={className}>
+      <div className="frame absolute inset-0">{children}</div>
+    </div>
   );
 }
 
@@ -107,7 +135,8 @@ export function ProjectTitle({
 }) {
   return (
     <ViewTransition name={shared ? `project-title-${slug}` : undefined} share="morph-text" default="none">
-      <span className={`block ${className}`}>{children}</span>
+      {/* As wide as its words, so the morph can scale by either side. */}
+      <span className={`block w-fit ${className}`}>{children}</span>
     </ViewTransition>
   );
 }

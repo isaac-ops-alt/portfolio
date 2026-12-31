@@ -40,7 +40,21 @@ Four colours: lilac, paper, ink and violet. A section picks its colours with `to
 
 ## Motion
 
-Motion is native CSS, with no animation library. On wide screens the dark field-note panel stays in view between the opening and the first note, driven by scroll position (`src/app/globals.css`). Small screens, short windows, reduced-motion settings and browsers without scroll-driven animation get the same content as a normal page.
+Motion is CSS plus a few small components, with no animation library. How things move lives in `src/app/globals.css`; what triggers them is below.
+
+| Add this | To get |
+| --- | --- |
+| `<Rise>` around heading words, or `data-in="up"`, `"group"`, `"step"` on an element | It arrives the first time it is reached (`src/components/Motion.tsx`) |
+| `<Frame>` around a photograph | It is unmasked from the foot, once the image has loaded |
+| `data-count` on a figure | It counts up to the number already written in the page |
+| `data-magnet` on a button | It leans towards a mouse |
+| `<Wave text="…">` | Large type that rises letter by letter and thins under a mouse |
+
+- **Opening:** on wide windows at least 480px tall, the dark field-note panel stays in view between the opening and the first note, driven by scroll position.
+- **SOC lab model:** `src/components/DetectionDemo.tsx` plays rule 100102 on the homepage. Its numbers match the published rule and test, so change them together.
+- **SOC lab video:** `src/components/LabVideo.tsx` plays once, muted, when it is on screen. The file and poster are in `public/video/`.
+
+With reduced motion, without JavaScript, or in a browser without scroll-driven animation, the same content is simply there.
 
 ## Deploy
 

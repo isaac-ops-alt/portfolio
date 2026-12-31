@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight } from "@/components/Icons";
-import { Label, PageTransition } from "@/components/ui";
+import { Label, nth, PageTransition, Rise } from "@/components/ui";
 import { fieldNumber, getNote, notes, readingTime } from "@/data/notes";
 import { site } from "@/data/site";
 
@@ -55,7 +55,7 @@ export default async function NotePage(props: PageProps<"/notes/[slug]">) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(article).replace(/</g, "\\u003c") }}
         />
         <header data-tone="ink" className="tone-ink">
-          <div className="wrap pb-14 pt-6 lg:pb-20 lg:pt-10">
+          <div className="page-head wrap pb-14 pt-6 lg:pb-20 lg:pt-10">
             <Link href="/#notes" transitionTypes={["nav-back"]} className="link">
               <ArrowLeft className="size-5" />
               <span>All notes</span>
@@ -81,15 +81,17 @@ export default async function NotePage(props: PageProps<"/notes/[slug]">) {
               {note.body.map((block, i) => {
                 if (block.type === "h")
                   return (
-                    <h2 key={i} className="display mb-4 mt-14 text-3xl leading-tight">
-                      {block.text}
+                    <h2 key={i} data-in className="display mb-4 mt-14 text-3xl leading-tight">
+                      <Rise text={block.text} />
                     </h2>
                   );
                 if (block.type === "list")
                   return (
-                    <ul key={i} className="my-6 list-disc space-y-2.5 pl-5 text-lg leading-relaxed marker:text-accent">
-                      {block.items.map((item) => (
-                        <li key={item}>{item}</li>
+                    <ul key={i} data-in="group" className="my-6 list-disc space-y-2.5 pl-5 text-lg leading-relaxed marker:text-accent">
+                      {block.items.map((item, n) => (
+                        <li key={item} style={nth(n)}>
+                          {item}
+                        </li>
                       ))}
                     </ul>
                   );

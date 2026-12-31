@@ -34,6 +34,13 @@ export const socLab: Project = {
     { value: "2", label: "Documented incident investigations" },
     { value: "5 min", label: "Configured automatic firewall block" },
   ],
+  video: {
+    src: "/video/soc-lab.mp4",
+    poster: "/video/soc-lab.webp",
+    title: "The same test in 18 silent seconds: eight failed logins, one encrypted tunnel, one level 10 alert.",
+    description:
+      "Animated diagram. A Windows 11 laptop fails to sign in eight times as soclab-fake. Each failure becomes a log entry, is locked, and travels through an encrypted WireGuard tunnel to Wazuh on a cloud server. Wazuh lists all eight, then groups them into a single level 10 alert: repeated failed Windows logins.",
+  },
   diagram: "soc-lab",
   overview: [
     { label: "My role", value: "Designed, built, tested and documented it on my own" },
