@@ -132,6 +132,8 @@ export type Event = {
   // TODO: replace each takeaway with one sentence in your own words.
   takeaway: string;
   image?: string;
+  // Describes the photo. Needed when I'm not the one in it.
+  alt?: string;
   // Optional CSS object-position for the card crop, e.g. "50% 40%".
   pos?: string;
 };
@@ -237,8 +239,9 @@ export const events: Event[] = [
     host: "Vorboss",
     topics: "AI Agents · Infrastructure",
     takeaway: "What AI agents need from the infrastructure underneath them.",
-    image: "/images/agentic.jpg",
-    pos: "60% 32%",
+    image: "/images/events/agentic-ai-london.jpg",
+    alt: "The room at Agentic AI London: two people seated in front of the welcome screen, with an event banner beside it.",
+    pos: "50% 78%",
   },
   {
     name: "Next.js Night London",

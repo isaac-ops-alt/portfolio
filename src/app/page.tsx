@@ -111,8 +111,8 @@ function Story() {
 
         <div className="s-portrait">
           <Image
-            src="/images/office-portrait.jpg"
-            alt={`Portrait of ${site.shortName}`}
+            src="/images/presenting.jpg"
+            alt={`${site.shortName} presenting, beside a screen comparing the cost of a data breach with the cost of preventing one`}
             fill
             sizes="(min-width: 1024px) 35vw, (min-width: 640px) 46vw, 92vw"
             loading="eager"
@@ -417,11 +417,10 @@ function Events() {
           {events.map((e, i) => (
             <li key={e.name} data-in="wipe" style={nth(i)}>
               <div className="frame relative aspect-square bg-lilac">
-                {/* The Agentic AI London photo closes the page, so it isn't repeated here. */}
-                {e.image && e.image !== contactPhoto ? (
+                {e.image ? (
                   <Image
                     src={e.image}
-                    alt={`${site.shortName} at ${e.name}`}
+                    alt={e.alt ?? `${site.shortName} at ${e.name}`}
                     fill
                     sizes="(min-width: 1024px) 23vw, (min-width: 640px) 46vw, 92vw"
                     style={{ objectPosition: e.pos ?? "50% 50%" }}
