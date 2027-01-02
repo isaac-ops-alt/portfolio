@@ -35,6 +35,8 @@ const person = {
   ...(site.email && { email: `mailto:${site.email}` }),
   sameAs: [site.linkedin, site.github, site.orvexa].filter(Boolean),
   knowsAbout: [
+    "AI call assistants",
+    "Business automation",
     "Cybersecurity",
     "Security operations",
     "Detection engineering",
@@ -80,7 +82,7 @@ function Story() {
         </div>
 
         <div className="s-intro">
-          <Label parts={["Cyber security", "Software"]} className="lg:pt-6" />
+          <Label parts={["AI", "Software", "Cyber security"]} className="lg:pt-6" />
           <p className="display mt-5 text-[2rem] leading-[1.15] sm:text-4xl sm:leading-[1.15] lg:mt-7 lg:text-[clamp(1.9rem,2.9vw,2.9rem)] lg:leading-[1.2]">
             {site.headline.map((line, i) => (
               <span key={line} className="block">
@@ -89,15 +91,16 @@ function Story() {
             ))}
           </p>
           <p className="mt-5 max-w-md text-lg leading-snug lg:mt-7">
-            I run{" "}
+            At{" "}
             <Link
               href="/work/orvexa-labs"
               transitionTypes={["nav-forward"]}
               className="underline decoration-1 underline-offset-4 hover:decoration-2"
             >
               Orvexa Labs
-            </Link>{" "}
-            and study Cyber Security at Coventry University – CU London.
+            </Link>
+            , the company I founded, I build AI call assistants, custom software and automations. I also study Cyber
+            Security at Coventry University – CU London.
           </p>
           <div className="mt-6 flex flex-wrap gap-x-10 lg:mt-9">
             <ArrowLink href="/#work" arrow="right">
@@ -111,8 +114,8 @@ function Story() {
 
         <div className="s-portrait">
           <Image
-            src="/images/presenting.jpg"
-            alt={`${site.shortName} presenting, beside a screen comparing the cost of a data breach with the cost of preventing one`}
+            src="/images/portrait-studio.jpg"
+            alt={`${site.shortName} in a dark green zip-neck jumper, white shirt and black tie, standing with hands in pockets`}
             fill
             sizes="(min-width: 1024px) 35vw, (min-width: 640px) 46vw, 92vw"
             loading="eager"
@@ -530,8 +533,8 @@ function About() {
             <p>
               <span className="inked">
                 I&apos;m {site.name}, a founder and a cyber security student, and I don&apos;t treat those as separate
-                tracks. At Orvexa Labs I turn a client&apos;s brief into a working website: scoping it, designing it,
-                building it and putting it live. In my degree and my own labs, I take systems apart to see how they
+                tracks. At Orvexa Labs I build AI call assistants, custom software and automations, and take client work from
+                the first brief to launch. In my degree and my own labs, I take systems apart to see how they
                 fail.
               </span>
             </p>
@@ -582,7 +585,7 @@ function Ticker() {
   );
 }
 
-const contactPhoto = "/images/agentic.jpg";
+const contactPhoto = "/images/late-night-study.jpg";
 
 // Each falls back to LinkedIn if there is no email address, and disappears if
 // there is neither (see `mailto`).
@@ -616,14 +619,14 @@ function Contact() {
           <Frame className="relative aspect-[464/509]">
             <Image
               src={contactPhoto}
-              alt={`${site.shortName} standing beside an event banner at Agentic AI London`}
+              alt={`${site.shortName} studying at a laptop on a kitchen table late at night`}
               fill
               sizes="(min-width: 1024px) 37vw, 92vw"
               className="object-cover object-[50%_30%]"
             />
           </Frame>
           <figcaption>
-            <Label parts={["Agentic AI London", "Vorboss"]} className="mt-4" />
+            <Label parts={["Late-night study", "Kitchen table"]} className="mt-4" />
           </figcaption>
         </figure>
       </div>

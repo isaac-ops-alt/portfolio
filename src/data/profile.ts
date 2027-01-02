@@ -14,8 +14,8 @@ export const experience: Role[] = [
     org: "Orvexa Labs",
     period: "Feb 2025 – Present",
     summary:
-      "Run client projects end to end — turning a brief into requirements, then designing, building and launching the site — while developing Orvexa's own product, Skalen.",
-    points: ["Client requirements", "Web development", "Product development", "Delivery", "Technical collaboration"],
+      "Build AI call assistants, custom software and automations, and run client projects end to end, from brief to launch, while developing Orvexa's own product, Skalen.",
+    points: ["AI call assistants", "Automation", "Client requirements", "Web development", "Product development", "Delivery", "Technical collaboration"],
   },
   {
     title: "Information Systems Intern",

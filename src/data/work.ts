@@ -106,16 +106,16 @@ export const projects: Project[] = [
     },
     category: "Founder · Technology company",
     title: "Orvexa Labs",
-    tags: ["Founder", "Client websites", "Product development", "Vercel"],
+    tags: ["Founder", "AI call assistants", "Client websites", "Product development", "Vercel"],
     summary:
-      "The technology company I founded. Orvexa Labs builds custom applications and websites, connects the tools a business already uses, automates repetitive tasks, and is developing its own product, Skalen.",
+      "The technology company I founded. Orvexa Labs builds AI call assistants, custom applications and websites, connects the tools a business already uses, automates repetitive tasks, and is developing its own product, Skalen.",
     cta: "Read the case study",
     stage: "orvexa",
     overview: [
       { label: "My role", value: "Founder" },
       {
         label: "Services offered",
-        value: "Business software, web and mobile development, AI integration, automation, technology consulting and cybersecurity",
+        value: "AI call assistants, business software, web and mobile development, AI integration, automation, technology consulting and cybersecurity",
       },
       { label: "Own product", value: "Skalen — a digital wellbeing product, in development" },
       { label: "Client work", value: "Five live websites: two for car repair, and one each for beauty, catering and cleaning" },
