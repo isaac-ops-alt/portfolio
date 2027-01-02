@@ -3,12 +3,12 @@
 export const site = {
   name: "Isa'ac Godwin Mvodo Ngo'o",
   shortName: "Isaac Mvodo",
-  eyebrow: "Founder, Orvexa Labs · AI · Software · Cybersecurity",
+  eyebrow: "Founder, Orvexa Labs · Cybersecurity · Software · AI",
   // The two sentences beside the portrait.
-  headline: ["I build AI that answers calls.", "I study how systems fail."],
+  headline: ["I build systems.", "I study how they fail."],
   // Used for search results and social cards.
   description:
-    "Founder of Orvexa Labs and BSc Cyber Security student at Coventry University – CU London. I build AI call assistants, custom software and automations, and document my security labs end to end.",
+    "Founder of Orvexa Labs and BSc Cyber Security student at Coventry University – CU London. I build digital products for real businesses and document my security labs end to end.",
   location: "London, UK",
   availability: "Open to internships & collaborations",
 

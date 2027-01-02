@@ -35,8 +35,6 @@ const person = {
   ...(site.email && { email: `mailto:${site.email}` }),
   sameAs: [site.linkedin, site.github, site.orvexa].filter(Boolean),
   knowsAbout: [
-    "AI call assistants",
-    "Business automation",
     "Cybersecurity",
     "Security operations",
     "Detection engineering",
@@ -82,7 +80,7 @@ function Story() {
         </div>
 
         <div className="s-intro">
-          <Label parts={["AI", "Software", "Cyber security"]} className="lg:pt-6" />
+          <Label parts={["Software", "Cyber security"]} className="lg:pt-6" />
           <p className="display mt-5 text-[2rem] leading-[1.15] sm:text-4xl sm:leading-[1.15] lg:mt-7 lg:text-[clamp(1.9rem,2.9vw,2.9rem)] lg:leading-[1.2]">
             {site.headline.map((line, i) => (
               <span key={line} className="block">
@@ -91,7 +89,7 @@ function Story() {
             ))}
           </p>
           <p className="mt-5 max-w-md text-lg leading-snug lg:mt-7">
-            At{" "}
+            Most builders never see the attack coming. I train for it. I founded{" "}
             <Link
               href="/work/orvexa-labs"
               transitionTypes={["nav-forward"]}
@@ -99,8 +97,7 @@ function Story() {
             >
               Orvexa Labs
             </Link>
-            , the company I founded, I build AI call assistants, custom software and automations. I also study Cyber
-            Security at Coventry University – CU London.
+            , with five client sites live, and I study Cyber Security at Coventry University – CU London.
           </p>
           <div className="mt-6 flex flex-wrap gap-x-10 lg:mt-9">
             <ArrowLink href="/#work" arrow="right">
@@ -533,8 +530,8 @@ function About() {
             <p>
               <span className="inked">
                 I&apos;m {site.name}, a founder and a cyber security student, and I don&apos;t treat those as separate
-                tracks. At Orvexa Labs I build AI call assistants, custom software and automations, and take client work from
-                the first brief to launch. In my degree and my own labs, I take systems apart to see how they
+                tracks. At Orvexa Labs I take a client&apos;s brief all the way to a live product: scoping it, designing it,
+                building it and launching it. In my degree and my own labs, I take systems apart to see how they
                 fail.
               </span>
             </p>
